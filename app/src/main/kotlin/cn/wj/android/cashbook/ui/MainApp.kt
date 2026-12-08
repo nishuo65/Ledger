@@ -126,6 +126,8 @@ import cn.wj.android.cashbook.feature.settings.navigation.SettingsLauncher
 import cn.wj.android.cashbook.feature.settings.navigation.aboutUsScreen
 import cn.wj.android.cashbook.feature.settings.navigation.backupAndRecoveryScreen
 import cn.wj.android.cashbook.feature.settings.navigation.naviToAboutUs
+import cn.wj.android.cashbook.feature.settings.navigation.autoRecordScreen
+import cn.wj.android.cashbook.feature.settings.navigation.naviToAutoRecord
 import cn.wj.android.cashbook.feature.settings.navigation.naviToBackupAndRecovery
 import cn.wj.android.cashbook.feature.settings.navigation.naviToSetting
 import cn.wj.android.cashbook.feature.settings.navigation.settingScreen
@@ -466,11 +468,15 @@ fun CashbookNavHost(
         // 设置
         settingScreen(
             onRequestNaviToBackupAndRecovery = navController::naviToBackupAndRecovery,
+            onRequestNaviToAutoRecord = navController::naviToAutoRecord,
             onRequestPopBackStack = navController::popBackStackSafety,
             onShowSnackbar = onShowSnackbar,
         )
         // 备份与恢复
-        backupAndRecoveryScreen(
+        autoRecordScreen(
+                    onRequestPopBackStack = navController::popBackStack,
+                )
+                backupAndRecoveryScreen(
             onRequestPopBackStack = navController::popBackStackSafety,
             onShowSnackbar = onShowSnackbar,
             onRequestNaviToRecordImport = { fileUri -> navController.naviToRecordImport(fileUri) },

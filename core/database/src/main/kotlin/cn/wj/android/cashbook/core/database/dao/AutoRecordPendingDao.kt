@@ -32,6 +32,10 @@ interface AutoRecordPendingDao {
     @Insert
     suspend fun insert(table: AutoRecordPendingTable): Long
 
+    /** 根据 id 查询单条待确认数据 */
+    @Query("SELECT * FROM db_auto_pending WHERE id = :id")
+    suspend fun queryById(id: Long): AutoRecordPendingTable?
+
     /** 查询指定账本的待确认列表（按交易时间倒序） */
     @Query("SELECT * FROM db_auto_pending WHERE books_id = :booksId ORDER BY record_time DESC")
     fun queryPendingFlow(booksId: Long): Flow<List<AutoRecordPendingTable>>

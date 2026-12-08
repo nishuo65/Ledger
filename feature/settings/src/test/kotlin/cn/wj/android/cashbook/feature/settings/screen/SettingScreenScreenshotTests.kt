@@ -95,6 +95,7 @@ class SettingScreenScreenshotTests {
                 onDynamicColorClick = {},
                 onDynamicColorSelected = {},
                 onBackupAndRecoveryClick = {},
+                onAutoRecordClick = {},
                 onBackClick = {},
                 onShowSnackbar = { _, _ -> SnackbarResult.Dismissed },
             )
@@ -134,6 +135,7 @@ class SettingScreenScreenshotTests {
                 onDynamicColorClick = {},
                 onDynamicColorSelected = {},
                 onBackupAndRecoveryClick = {},
+                onAutoRecordClick = {},
                 onBackClick = {},
                 onShowSnackbar = { _, _ -> SnackbarResult.Dismissed },
             )
@@ -174,6 +176,7 @@ class SettingScreenScreenshotTests {
                     onDynamicColorClick = {},
                     onDynamicColorSelected = {},
                     onBackupAndRecoveryClick = {},
+                    onAutoRecordClick = {},
                     onBackClick = {},
                     onShowSnackbar = { _, _ -> SnackbarResult.Dismissed },
                 )
@@ -215,6 +218,7 @@ class SettingScreenScreenshotTests {
                     onDynamicColorClick = {},
                     onDynamicColorSelected = {},
                     onBackupAndRecoveryClick = {},
+                    onAutoRecordClick = {},
                     onBackClick = {},
                     onShowSnackbar = { _, _ -> SnackbarResult.Dismissed },
                 )

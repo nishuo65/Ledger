@@ -24,4 +24,10 @@
     <string name="shortcuts_asset_id">cn.wj.android.cashbook.shortcuts.asset</string>
     <string name="shortcuts_asset_short">资产</string>
     <string name="shortcuts_asset_long">我的资产</string>
+    <!-- 自动记账 -->
+    <string name="auto_record_service_label">自动记账通知监听</string>
+    <string name="auto_record_notification_channel_name">自动记账</string>
+    <string name="auto_record_notification_channel_description">收到待确认交易时提醒</string>
+    <string name="auto_record_notification_title">有 %1$d 笔交易待确认</string>
+    <string name="auto_record_notification_content">点击查看并确认记账</string>
 </resources>

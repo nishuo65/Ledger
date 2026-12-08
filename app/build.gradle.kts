@@ -163,6 +163,7 @@ dependencies {
     implementation(projects.core.design)
     implementation(projects.core.ui)
     implementation(projects.core.data)
+    implementation(projects.core.domain)
 
     // 基线配置
     baselineProfile(projects.baselineProfile)

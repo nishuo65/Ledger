@@ -191,4 +191,17 @@
     <string name="export_exporting">正在导出…</string>
     <string name="export_success">成功导出 %1$d 条记录</string>
     <string name="export_failed">导出失败：%1$s</string>
+    <string name="auto_record_title">自动记账</string>
+    <string name="auto_record_switch_title">启用自动记账</string>
+    <string name="auto_record_switch_hint">从支付通知中自动识别交易，先进入待确认列表</string>
+    <string name="auto_record_permission_title">通知使用权</string>
+    <string name="auto_record_permission_hint">需在系统设置中授予，否则无法读取支付通知</string>
+    <string name="auto_record_debug_title">记录原始通知</string>
+    <string name="auto_record_debug_hint">调试用：保存收到的通知原文，便于修正识别规则</string>
+    <string name="auto_record_pending_title">待确认交易</string>
+    <string name="auto_record_pending_count">当前 %1$d 条待确认</string>
+    <string name="auto_record_log_title">最近日志（点击刷新）</string>
+    <string name="auto_record_log_empty">暂无日志</string>
+    <string name="auto_record_log_clear">清空日志</string>
+    <string name="auto_record_pending_coming_soon">待确认列表界面将在下一批提供。</string>
 </resources>

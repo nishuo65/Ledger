@@ -102,6 +102,7 @@ import javax.crypto.Cipher
 @Composable
 internal fun SettingRoute(
     onRequestNaviToBackupAndRecovery: () -> Unit,
+    onRequestNaviToAutoRecord: () -> Unit,
     onRequestPopBackStack: () -> Unit,
     onShowSnackbar: suspend (String, String?) -> SnackbarResult,
     modifier: Modifier = Modifier,
@@ -159,6 +160,7 @@ internal fun SettingRoute(
         onDynamicColorSelected = viewModel::onDynamicColorSelected,
         onVerificationModeSelected = viewModel::onVerificationModeSelected,
         onBackupAndRecoveryClick = onRequestNaviToBackupAndRecovery,
+        onAutoRecordClick = onRequestNaviToAutoRecord,
         onBackClick = onRequestPopBackStack,
         onShowSnackbar = onShowSnackbar,
         modifier = modifier,
@@ -192,6 +194,7 @@ internal fun SettingRoute(
  * @param onDynamicColorClick 动态配色点击回调
  * @param onDynamicColorSelected 动态配置模式切换回调
  * @param onBackupAndRecoveryClick 备份与恢复点击回调
+ * @param onAutoRecordClick 自动记账点击回调
  * @param onBackClick 返回点击回调
  * @param onShowSnackbar 显示 [androidx.compose.material3.Snackbar]，参数：(显示文本，action文本) -> [SnackbarResult]
  */
@@ -227,6 +230,7 @@ internal fun SettingScreen(
     onDynamicColorClick: () -> Unit,
     onDynamicColorSelected: (Boolean) -> Unit,
     onBackupAndRecoveryClick: () -> Unit,
+    onAutoRecordClick: () -> Unit,
     onBackClick: () -> Unit,
     onShowSnackbar: suspend (String, String?) -> SnackbarResult,
     modifier: Modifier = Modifier,
@@ -279,6 +283,7 @@ internal fun SettingScreen(
             onDynamicColorSelected = onDynamicColorSelected,
             onVerificationModeSelected = onVerificationModeSelected,
             onBackupAndRecoveryClick = onBackupAndRecoveryClick,
+            onAutoRecordClick = onAutoRecordClick,
         )
     }
 }
@@ -309,6 +314,7 @@ internal fun SettingScreen(
  * @param onDynamicColorClick 动态配色点击回调
  * @param onDynamicColorSelected 动态配置模式切换回调
  * @param onBackupAndRecoveryClick 备份与恢复点击回调
+ * @param onAutoRecordClick 自动记账点击回调
  */
 @Composable
 internal fun SettingContent(
@@ -339,6 +345,7 @@ internal fun SettingContent(
     onDynamicColorClick: () -> Unit,
     onDynamicColorSelected: (Boolean) -> Unit,
     onBackupAndRecoveryClick: () -> Unit,
+    onAutoRecordClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -561,6 +568,21 @@ internal fun SettingContent(
                     )
                 }
                 CbHorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp))
+            }
+
+            item {
+                CbListItem(
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .clickable(onClick = rememberHapticOnClick { onAutoRecordClick.invoke() }),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_title)) },
+                    trailingContent = {
+                        Icon(
+                            imageVector = CbIcons.KeyboardArrowRight,
+                            contentDescription = null,
+                        )
+                    },
+                )
             }
 
             item {
@@ -1410,6 +1432,7 @@ private fun SettingScreenPreview() {
             onDynamicColorSelected = { },
             onVerificationModeSelected = { },
             onBackupAndRecoveryClick = { },
+            onAutoRecordClick = { },
             onBackClick = { },
             onShowSnackbar = { _, _ -> SnackbarResult.Dismissed },
         )

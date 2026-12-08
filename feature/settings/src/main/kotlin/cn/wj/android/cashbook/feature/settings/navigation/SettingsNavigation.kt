@@ -22,6 +22,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import cn.wj.android.cashbook.feature.settings.screen.AboutUsRoute
+import cn.wj.android.cashbook.feature.settings.screen.AutoRecordRoute
 import cn.wj.android.cashbook.feature.settings.screen.BackupAndRecoveryRoute
 import cn.wj.android.cashbook.feature.settings.screen.LauncherRoute
 import cn.wj.android.cashbook.feature.settings.screen.SettingRoute
@@ -43,6 +44,10 @@ object Setting
 @Serializable
 object BackupAndRecovery
 
+/** 设置 - 自动记账路由 */
+@Serializable
+object AutoRecord
+
 /** 跳转到关于我们 */
 fun NavController.naviToAboutUs() {
     this.navigate(AboutUs)
@@ -56,6 +61,11 @@ fun NavController.naviToSetting() {
 /** 跳转备份恢复界面 */
 fun NavController.naviToBackupAndRecovery() {
     this.navigate(BackupAndRecovery)
+}
+
+/** 跳转自动记账界面 */
+fun NavController.naviToAutoRecord() {
+    this.navigate(AutoRecord)
 }
 
 /**
@@ -102,11 +112,13 @@ fun NavGraphBuilder.aboutUsScreen(
  * 设置
  *
  * @param onRequestNaviToBackupAndRecovery 导航到备份与恢复
+ * @param onRequestNaviToAutoRecord 导航到自动记账
  * @param onRequestPopBackStack 导航到上一级
  * @param onShowSnackbar 显示 [androidx.compose.material3.Snackbar]，参数：(显示文本，action文本) -> [SnackbarResult]
  */
 fun NavGraphBuilder.settingScreen(
     onRequestNaviToBackupAndRecovery: () -> Unit,
+    onRequestNaviToAutoRecord: () -> Unit,
     onRequestPopBackStack: () -> Unit,
     onShowSnackbar: suspend (String, String?) -> SnackbarResult,
 ) {
@@ -114,7 +126,23 @@ fun NavGraphBuilder.settingScreen(
         SettingRoute(
             onRequestPopBackStack = onRequestPopBackStack,
             onRequestNaviToBackupAndRecovery = onRequestNaviToBackupAndRecovery,
+            onRequestNaviToAutoRecord = onRequestNaviToAutoRecord,
             onShowSnackbar = onShowSnackbar,
+        )
+    }
+}
+
+/**
+ * 自动记账界面
+ *
+ * @param onRequestPopBackStack 导航到上一级
+ */
+fun NavGraphBuilder.autoRecordScreen(
+    onRequestPopBackStack: () -> Unit,
+) {
+    composable<AutoRecord> {
+        AutoRecordRoute(
+            onRequestPopBackStack = onRequestPopBackStack,
         )
     }
 }

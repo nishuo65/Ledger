@@ -17,6 +17,7 @@
 package cn.wj.android.cashbook.core.data.di
 
 import cn.wj.android.cashbook.core.data.repository.AssetRepository
+import cn.wj.android.cashbook.core.data.repository.AutoRecordPendingRepository
 import cn.wj.android.cashbook.core.data.repository.BooksRepository
 import cn.wj.android.cashbook.core.data.repository.BudgetRepository
 import cn.wj.android.cashbook.core.data.repository.RecordFilterRepository
@@ -25,6 +26,7 @@ import cn.wj.android.cashbook.core.data.repository.SettingRepository
 import cn.wj.android.cashbook.core.data.repository.TagRepository
 import cn.wj.android.cashbook.core.data.repository.TypeRepository
 import cn.wj.android.cashbook.core.data.repository.impl.AssetRepositoryImpl
+import cn.wj.android.cashbook.core.data.repository.impl.AutoRecordPendingRepositoryImpl
 import cn.wj.android.cashbook.core.data.repository.impl.BooksRepositoryImpl
 import cn.wj.android.cashbook.core.data.repository.impl.BudgetRepositoryImpl
 import cn.wj.android.cashbook.core.data.repository.impl.RecordFilterRepositoryImpl
@@ -74,6 +76,12 @@ interface DataModule {
     fun bindDatabaseCompactor(
         impl: DatabaseCompactorImpl,
     ): DatabaseCompactor
+
+    @Binds
+    @Singleton
+    fun bindAutoRecordPendingRepository(
+        repository: AutoRecordPendingRepositoryImpl,
+    ): AutoRecordPendingRepository
 
     @Binds
     @Singleton

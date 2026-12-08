@@ -1,0 +1,171 @@
+/*
+ * Copyright 2021 The Cashbook Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package cn.wj.android.cashbook.autorecord
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.util.Log
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import androidx.core.app.NotificationCompat
+import cn.wj.android.cashbook.R
+import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordDebugLog
+import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordPrefs
+import cn.wj.android.cashbook.core.data.repository.AutoRecordPendingRepository
+import cn.wj.android.cashbook.core.data.repository.BooksRepository
+import cn.wj.android.cashbook.domain.usecase.HandleAutoRecordNotificationUseCase
+import cn.wj.android.cashbook.ui.MainActivity
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/**
+ * 支付通知监听服务
+ *
+ * 收到通知后交给 [HandleAutoRecordNotificationUseCase] 处理，命中支付通知时写入待确认列表并提醒用户。
+ * 所有异常均吞掉，不允许因通知解析失败影响系统通知流。
+ */
+@AndroidEntryPoint
+class PaymentNotificationListenerService : NotificationListenerService() {
+
+    @Inject
+    lateinit var handleAutoRecordNotificationUseCase: HandleAutoRecordNotificationUseCase
+
+    @Inject
+    lateinit var autoRecordPendingRepository: AutoRecordPendingRepository
+
+    @Inject
+    lateinit var booksRepository: BooksRepository
+
+    @Inject
+    lateinit var autoRecordPrefs: AutoRecordPrefs
+
+    @Inject
+    lateinit var autoRecordDebugLog: AutoRecordDebugLog
+
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        super.onNotificationPosted(sbn)
+        val notification = sbn?.notification ?: return
+        val packageName = sbn.packageName ?: return
+        if (!autoRecordPrefs.enabled) {
+            return
+        }
+        val extras = notification.extras ?: return
+        val title = extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString()
+        val text = extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()
+        val bigText = extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString()
+        val content = text ?: bigText
+        if (content.isNullOrBlank() && title.isNullOrBlank()) {
+            return
+        }
+        val postTime = sbn.postTime
+        scope.launch {
+            runCatching {
+                if (autoRecordPrefs.debugLogEnabled) {
+                    autoRecordDebugLog.append(
+                        packageName = packageName,
+                        title = title,
+                        text = content,
+                    )
+                }
+                val pending = handleAutoRecordNotificationUseCase(
+                    packageName = packageName,
+                    title = title,
+                    text = content,
+                    postTime = postTime,
+                ) ?: return@launch
+                notifyPending(pending.booksId)
+            }.onFailure { throwable ->
+                Log.e(TAG, "handle auto record notification failed, pkg=$packageName", throwable)
+                runCatching {
+                    autoRecordDebugLog.appendFailure(packageName, throwable.message.orEmpty())
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private suspend fun notifyPending(booksId: Long) {
+        val count = runCatching {
+            autoRecordPendingRepository.queryPendingList(booksId).size
+        }.getOrDefault(0)
+        if (count <= 0) {
+            return
+        }
+        val context: Context = this
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.auto_record_notification_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = context.getString(R.string.auto_record_notification_channel_description)
+            }
+            manager.createNotificationChannel(channel)
+        }
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(
+                context.getString(R.string.auto_record_notification_title, count),
+            )
+            .setContentText(context.getString(R.string.auto_record_notification_content))
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        runCatching {
+            manager.notify(NOTIFICATION_ID, notification)
+        }
+    }
+
+    companion object {
+
+        /** 待确认提醒通知渠道 */
+        const val CHANNEL_ID = "auto_record"
+
+        /** 待确认提醒通知 id */
+        const val NOTIFICATION_ID = 20020
+
+        private const val TAG = "AutoRecord"
+    }
+}
