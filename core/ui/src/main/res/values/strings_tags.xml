@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright 2021 The Cashbook Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources>
+    <string name="my_tags">我的标签</string>
+    <string name="modify">修改</string>
+    <string name="delete">删除</string>
+    <string name="statistic_data">统计数据</string>
+    <string name="tags_empty_hint">还没有标签，点击右上角添加</string>
+    <string name="new_tag">新建标签</string>
+    <string name="edit_tag">编辑标签</string>
+    <string name="tag_name">标签名称</string>
+    <string name="tag_name_must_not_be_blank">标签名称不能为空</string>
+    <string name="tag_delete_hint_format">确认要删除“%1$s”标签吗？删除标签不会影响已有账单，仅清除账单标签数据</string>
+    <string name="allow_multiple_choices">允许多选</string>
+    <string name="please_select_tags">请选择标签</string>
+    <string name="add">添加</string>
+    <string name="done">完成</string>
+    <string name="tag_saving">标签保存中…</string>
+    <string name="tag_deleting">标签删除中…</string>
+    <string name="tag_name_already_exist">存在相同名称的标签，请修改</string>
+    <string name="tag_save_failed">标签保存失败</string>
+    <string name="tag_delete_failed">标签删除失败</string>
+    <string name="invisible_tag">隐藏标签</string>
+    <string name="visible_tag">显示标签</string>
+</resources>

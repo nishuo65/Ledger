@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright 2021 The Cashbook Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<resources>
+    <string name="cd_search">搜索</string>
+    <string name="cd_calendar">日历</string>
+    <string name="cd_analytics">分析</string>
+    <string name="cd_navigate_back">返回</string>
+    <string name="cd_more_options">更多选项</string>
+    <string name="cd_close">关闭</string>
+    <string name="cd_delete">删除</string>
+    <string name="cd_edit">编辑</string>
+    <string name="cd_show_password">显示密码</string>
+    <string name="cd_hide_password">隐藏密码</string>
+    <string name="cd_backspace">退格</string>
+    <string name="cd_add">添加</string>
+    <string name="cd_confirm">确认</string>
+    <string name="cd_expand">展开</string>
+    <string name="cd_collapse">收起</string>
+    <string name="cd_sort">排序</string>
+    <string name="cd_fingerprint">指纹识别</string>
+    <string name="cd_menu">菜单</string>
+    <string name="cd_settings">设置</string>
+    <string name="cd_share">分享</string>
+    <string name="cd_copy">复制</string>
+    <string name="cd_visibility_toggle">切换可见性</string>
+    <string name="cd_select_date">选择日期</string>
+    <string name="cd_previous">上一个</string>
+    <string name="cd_next">下一个</string>
+    <string name="cd_clear">清除</string>
+    <string name="cd_drag_handle">拖动排序</string>
+</resources>

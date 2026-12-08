@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright 2021 The Cashbook Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M238.93,955.73c-58.03,0 -102.4,-44.37 -102.4,-102.4L136.53,170.67c0,-54.61 44.37,-102.4 102.4,-102.4h614.4v887.47L238.93,955.73zM477.87,136.53L307.2,136.53v238.93l85.33,-78.51L477.87,375.47L477.87,136.53zM819.2,750.93L269.65,750.93c-34.13,0 -64.85,30.72 -64.85,68.27s27.31,68.27 64.85,68.27L819.2,887.47v-136.53z" />
+</vector>
