@@ -20,6 +20,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import cn.wj.android.cashbook.core.common.ApplicationInfo
 import cn.wj.android.cashbook.core.database.dao.AssetDao
+import cn.wj.android.cashbook.core.database.dao.AutoRecordPendingDao
 import cn.wj.android.cashbook.core.database.dao.BooksDao
 import cn.wj.android.cashbook.core.database.dao.BudgetDao
 import cn.wj.android.cashbook.core.database.dao.RecordDao
@@ -28,6 +29,7 @@ import cn.wj.android.cashbook.core.database.dao.TagDao
 import cn.wj.android.cashbook.core.database.dao.TransactionDao
 import cn.wj.android.cashbook.core.database.dao.TypeDao
 import cn.wj.android.cashbook.core.database.table.AssetTable
+import cn.wj.android.cashbook.core.database.table.AutoRecordPendingTable
 import cn.wj.android.cashbook.core.database.table.BooksTable
 import cn.wj.android.cashbook.core.database.table.BudgetTable
 import cn.wj.android.cashbook.core.database.table.ImageWithRelatedTable
@@ -53,6 +55,7 @@ import cn.wj.android.cashbook.core.database.table.TypeTable
         RecordWithRelatedTable::class,
         ImageWithRelatedTable::class,
         BudgetTable::class,
+        AutoRecordPendingTable::class,
     ],
     version = ApplicationInfo.DB_VERSION,
 )
@@ -81,4 +84,7 @@ abstract class CashbookDatabase : RoomDatabase() {
 
     /** 获取预算数据库操作接口 */
     abstract fun budgetDao(): BudgetDao
+
+    /** 获取自动记账待确认数据库操作接口 */
+    abstract fun autoRecordPendingDao(): AutoRecordPendingDao
 }

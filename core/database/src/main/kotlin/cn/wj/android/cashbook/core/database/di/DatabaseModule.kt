@@ -22,6 +22,7 @@ import cn.wj.android.cashbook.core.common.DB_FILE_NAME
 import cn.wj.android.cashbook.core.common.DB_INIT_FILE_NAME
 import cn.wj.android.cashbook.core.database.CashbookDatabase
 import cn.wj.android.cashbook.core.database.dao.AssetDao
+import cn.wj.android.cashbook.core.database.dao.AutoRecordPendingDao
 import cn.wj.android.cashbook.core.database.dao.BooksDao
 import cn.wj.android.cashbook.core.database.dao.BudgetDao
 import cn.wj.android.cashbook.core.database.dao.RecordDao
@@ -99,6 +100,12 @@ object DatabaseModule {
     fun providesTransactionDao(
         database: CashbookDatabase,
     ): TransactionDao = database.transactionDao()
+
+    @Provides
+    @Singleton
+    fun providesAutoRecordPendingDao(
+        database: CashbookDatabase,
+    ): AutoRecordPendingDao = database.autoRecordPendingDao()
 
     @Provides
     @Singleton

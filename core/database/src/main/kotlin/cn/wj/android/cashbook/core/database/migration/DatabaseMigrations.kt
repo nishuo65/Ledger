@@ -48,6 +48,7 @@ object DatabaseMigrations {
             Migration12To13,
             Migration13To14,
             Migration14To15,
+        Migration15To16,
         )
 
     /** 在数据库升级列表中找到开始版本为 [db] 版本号的迁移类，对数据库进行升级后返回升级后的版本 */
