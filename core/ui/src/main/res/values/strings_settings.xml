@@ -226,4 +226,8 @@
     <string name="auto_record_pending_time">%1$s 来自%2$s</string>
     <string name="auto_record_log_copy">复制日志</string>
     <string name="auto_record_log_copied">日志已复制到剪贴板</string>
+    <string name="auto_record_rebind_title">重新连接通知服务</string>
+    <string name="auto_record_rebind_hint">装新包后若一直收不到通知，点这里让系统重新绑定监听服务</string>
+    <string name="auto_record_rebind_done">已请求重新连接，请付一笔再试</string>
+    <string name="auto_record_rebind_failed">请求失败，请到系统设置里关闭再打开「通知使用权」</string>
 </resources>

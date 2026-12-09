@@ -26,6 +26,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.net.Uri
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -230,15 +231,16 @@ internal fun AutoRecordScreen(
                 CbListItem(
                     modifier = Modifier.clickable(
                         onClick = rememberHapticOnClick {
-                            val detailIntent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                                .putExtra(
-                                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                                    ComponentName(context.packageName, LISTENER_SERVICE_CLASS),
-                                )
-                            val started = runCatching { context.startActivity(detailIntent) }.isSuccess
+                            // 部分机型（HyperOS）打开「单个应用详情页」会直接退回桌面，改走通知使用权列表页
+                            val started = runCatching {
+                                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            }.isSuccess
                             if (!started) {
                                 runCatching {
-                                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                            .setData(Uri.fromParts("package", context.packageName, null)),
+                                    )
                                 }
                             }
                         },
@@ -286,6 +288,32 @@ internal fun AutoRecordScreen(
                             ),
                         )
                     },
+                )
+            }
+            item {
+                CbListItem(
+                    modifier = Modifier.clickable(
+                        onClick = rememberHapticOnClick {
+                            val rebindOk = runCatching {
+                                NotificationListenerService.requestRebind(
+                                    ComponentName(context.packageName, LISTENER_SERVICE_CLASS),
+                                )
+                            }.isSuccess
+                            Toast.makeText(
+                                context,
+                                context.getString(
+                                    if (rebindOk) {
+                                        R.string.auto_record_rebind_done
+                                    } else {
+                                        R.string.auto_record_rebind_failed
+                                    },
+                                ),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        },
+                    ),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_rebind_title)) },
+                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_rebind_hint)) },
                 )
             }
             item {
