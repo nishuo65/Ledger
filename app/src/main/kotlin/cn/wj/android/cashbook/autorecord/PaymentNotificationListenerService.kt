@@ -39,6 +39,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
@@ -75,6 +77,18 @@ class PaymentNotificationListenerService : NotificationListenerService() {
     /** 已提示过「不在规则表」的包名，避免每条通知都写一行 */
     private val reportedUnknownPackages: MutableSet<String> =
         java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /**
+     * 串行化处理锁
+     *
+     * 支付高峰时支付宝、银行可能在同一秒内连发 2~4 条通知，而「查重 → 写入」不是原子操作：
+     * 并发处理会让每条通知都查到「没有重复」从而全部写入（线上实测一笔 0.01 元生成 4 条记录）。
+     * 用互斥锁把这段临界区串起来，保证后到的通知一定能看到先到的写入结果。
+     */
+    private val handleMutex = Mutex()
+
+    /** 最近处理过的通知 key 及其时间戳，用于拦截同一条通知被系统重复投递 */
+    private val recentNotificationKeys = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     override fun onCreate() {
         super.onCreate()
@@ -116,52 +130,83 @@ class PaymentNotificationListenerService : NotificationListenerService() {
             return
         }
         val postTime = sbn.postTime
+        // 同一条通知被系统重复投递时直接丢弃（银行/小米推送常见同一 key 连发两次）
+        if (isDuplicateDelivery(sbn.key)) {
+            scope.launch {
+                if (autoRecordPrefs.debugLogEnabled) {
+                    autoRecordDebugLog.appendSkipped(
+                        packageName = packageName,
+                        reason = "同一条通知重复投递，已忽略",
+                    )
+                }
+            }
+            return
+        }
         val rule = AutoRecordRules.find(
             packageName = packageName,
             title = title.orEmpty(),
             text = content.orEmpty(),
         )
         scope.launch {
-            runCatching {
-                if (rule == null) {
-                    // 非规则包（聊天、系统通知等）不落盘原文，仅对每个包提示一次，避免隐私内容写入日志
-                    if (autoRecordPrefs.debugLogEnabled && reportedUnknownPackages.add(packageName)) {
-                        autoRecordDebugLog.appendSkipped(
+            handleMutex.withLock {
+                runCatching {
+                    if (rule == null) {
+                        // 非规则包（聊天、系统通知等）不落盘原文，仅对每个包提示一次，避免隐私内容写入日志
+                        if (autoRecordPrefs.debugLogEnabled && reportedUnknownPackages.add(packageName)) {
+                            autoRecordDebugLog.appendSkipped(
+                                packageName = packageName,
+                                reason = "包名不在规则表（同包名只提示一次）",
+                            )
+                        }
+                        return@launch
+                    }
+                    if (autoRecordPrefs.debugLogEnabled) {
+                        autoRecordDebugLog.append(
                             packageName = packageName,
-                            reason = "包名不在规则表（同包名只提示一次）",
+                            title = title,
+                            text = content,
                         )
                     }
-                    return@launch
-                }
-                if (autoRecordPrefs.debugLogEnabled) {
-                    autoRecordDebugLog.append(
+                    val pending = handleAutoRecordNotificationUseCase(
                         packageName = packageName,
                         title = title,
                         text = content,
-                    )
-                }
-                val pending = handleAutoRecordNotificationUseCase(
-                    packageName = packageName,
-                    title = title,
-                    text = content,
-                    postTime = postTime,
-                ) ?: run {
-                    if (autoRecordPrefs.debugLogEnabled) {
-                        autoRecordDebugLog.appendSkipped(
-                            packageName = packageName,
-                            reason = "未识别出金额或判定为重复",
-                        )
+                        postTime = postTime,
+                    ) ?: run {
+                        if (autoRecordPrefs.debugLogEnabled) {
+                            autoRecordDebugLog.appendSkipped(
+                                packageName = packageName,
+                                reason = "未识别出金额或判定为重复",
+                            )
+                        }
+                        return@launch
                     }
-                    return@launch
-                }
-                notifyPending(pending.booksId)
-            }.onFailure { throwable ->
-                Log.e(TAG, "handle auto record notification failed, pkg=$packageName", throwable)
-                runCatching {
-                    autoRecordDebugLog.appendFailure(packageName, throwable.message.orEmpty())
+                    notifyPending(pending.booksId)
+                }.onFailure { throwable ->
+                    Log.e(TAG, "handle auto record notification failed, pkg=$packageName", throwable)
+                    runCatching {
+                        autoRecordDebugLog.appendFailure(packageName, throwable.message.orEmpty())
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * 判断该通知是否为重复投递
+     *
+     * 同一 [key] 在 [DUPLICATE_WINDOW_MS] 内再次出现视为重复；过期条目顺手清理，避免无限增长。
+     */
+    private fun isDuplicateDelivery(key: String?): Boolean {
+        if (key.isNullOrBlank()) {
+            return false
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        val previous = recentNotificationKeys.put(key, now)
+        if (recentNotificationKeys.size > MAX_TRACKED_KEYS) {
+            recentNotificationKeys.entries.removeAll { now - it.value > DUPLICATE_WINDOW_MS }
+        }
+        return previous != null && now - previous <= DUPLICATE_WINDOW_MS
     }
 
     override fun onDestroy() {
@@ -221,6 +266,12 @@ class PaymentNotificationListenerService : NotificationListenerService() {
 
         /** 待确认提醒通知 id */
         const val NOTIFICATION_ID = 20020
+
+        /** 同一条通知判重的时间窗口 */
+        private const val DUPLICATE_WINDOW_MS = 60_000L
+
+        /** 通知 key 记录上限，超过后清理过期项 */
+        private const val MAX_TRACKED_KEYS = 200
 
         private const val TAG = "AutoRecord"
     }

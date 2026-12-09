@@ -32,8 +32,11 @@ import cn.wj.android.cashbook.core.model.model.AssetModel
 import cn.wj.android.cashbook.core.model.model.AutoRecordPendingModel
 import cn.wj.android.cashbook.core.model.model.RecordTypeModel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -41,6 +44,7 @@ import kotlin.coroutines.CoroutineContext
  *
  * @return 新写入的待确认数据，[AutoRecordParser] 无法识别或判定为重复时返回 null
  */
+@Singleton
 class HandleAutoRecordNotificationUseCase @Inject constructor(
     private val autoRecordPendingRepository: AutoRecordPendingRepository,
     private val booksRepository: BooksRepository,
@@ -50,7 +54,23 @@ class HandleAutoRecordNotificationUseCase @Inject constructor(
     @Dispatcher(CashbookDispatchers.IO) private val coroutineContext: CoroutineContext,
 ) {
 
+    /** 串行化锁：保证「查重 → 写入」是原子操作，见 [invoke] 注释 */
+    private val mutex = Mutex()
+
     suspend operator fun invoke(
+        packageName: String,
+        title: String?,
+        text: String?,
+        postTime: Long,
+    ): AutoRecordPendingModel? {
+        // 串行化处理：查重与写入必须原子。支付高峰时同一秒可能来 4 条通知，
+        // 并发处理会让每条都查到「无重复」从而全部入库（线上实测一笔 0.01 元生成 4 条）。
+        return mutex.withLock {
+            handleInternal(packageName, title, text, postTime)
+        }
+    }
+
+    private suspend fun handleInternal(
         packageName: String,
         title: String?,
         text: String?,
