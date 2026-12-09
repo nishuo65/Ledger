@@ -206,7 +206,7 @@
     <string name="auto_record_log_clear">清空日志</string>
     <string name="auto_record_pending_coming_soon">待确认列表界面将在下一批提供。</string>
 
-    <string name="auto_record_notification_title">应用通知权限</string>
+    <string name="auto_record_notification_permission_title">应用通知权限</string>
     <string name="auto_record_notification_granted">已获得通知权限，识别到交易会提醒你确认</string>
     <string name="auto_record_notification_hint">未获得通知权限，识别到交易后无法弹出提醒，请允许通知</string>
     <string name="auto_record_pending_empty">暂无待确认交易</string>

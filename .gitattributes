@@ -1,0 +1,8 @@
+# 统一行尾，避免 Windows 上提交 CRLF 导致 CI spotless 失败
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.jar binary
+*.apk binary

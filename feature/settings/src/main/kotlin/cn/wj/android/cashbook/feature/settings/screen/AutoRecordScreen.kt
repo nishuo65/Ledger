@@ -284,7 +284,7 @@ internal fun AutoRecordScreen(
                             }
                         },
                     ),
-                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_notification_title)) },
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_notification_permission_title)) },
                     supportingContent = {
                         Text(
                             text = stringResource(
@@ -299,6 +299,8 @@ internal fun AutoRecordScreen(
                 )
             }
             item {
+                val rebindDoneText = stringResource(id = R.string.auto_record_rebind_done)
+                val rebindFailedText = stringResource(id = R.string.auto_record_rebind_failed)
                 CbListItem(
                     modifier = Modifier.clickable(
                         onClick = rememberHapticOnClick {
@@ -309,13 +311,7 @@ internal fun AutoRecordScreen(
                             }.isSuccess
                             Toast.makeText(
                                 context,
-                                context.getString(
-                                    if (rebindOk) {
-                                        R.string.auto_record_rebind_done
-                                    } else {
-                                        R.string.auto_record_rebind_failed
-                                    },
-                                ),
+                                if (rebindOk) rebindDoneText else rebindFailedText,
                                 Toast.LENGTH_SHORT,
                             ).show()
                         },
