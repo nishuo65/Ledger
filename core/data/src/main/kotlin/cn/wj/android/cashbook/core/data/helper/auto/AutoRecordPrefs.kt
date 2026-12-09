@@ -50,10 +50,23 @@ class AutoRecordPrefs @Inject constructor(
             prefs.edit { putBoolean(KEY_DEBUG_LOG, value) }
         }
 
+    /**
+     * 监听服务是否已与系统连接
+     *
+     * 由 [cn.wj.android.cashbook.autorecord.PaymentNotificationListenerService] 在连接/断开时写入，
+     * 用于区分「已授权但服务没跑起来」与「正常工作」两种状态。
+     */
+    var listenerConnected: Boolean
+        get() = prefs.getBoolean(KEY_LISTENER_CONNECTED, false)
+        set(value) {
+            prefs.edit { putBoolean(KEY_LISTENER_CONNECTED, value) }
+        }
+
     private companion object {
 
         const val PREF_NAME = "auto_record_prefs"
         const val KEY_ENABLED = "enabled"
         const val KEY_DEBUG_LOG = "debug_log"
+        const val KEY_LISTENER_CONNECTED = "listener_connected"
     }
 }

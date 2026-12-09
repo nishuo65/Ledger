@@ -72,18 +72,25 @@ class PaymentNotificationListenerService : NotificationListenerService() {
     /** 生命周期打点用的 IO 作用域 */
     private val eventScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** 已提示过「不在规则表」的包名，避免每条通知都写一行 */
+    private val reportedUnknownPackages: MutableSet<String> =
+        java.util.concurrent.ConcurrentHashMap.newKeySet()
+
     override fun onCreate() {
         super.onCreate()
+        autoRecordPrefs.listenerConnected = false
         eventScope.launch { autoRecordDebugLog.appendEvent("onCreate") }
     }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        autoRecordPrefs.listenerConnected = true
         eventScope.launch { autoRecordDebugLog.appendEvent("onListenerConnected 已连接") }
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        autoRecordPrefs.listenerConnected = false
         eventScope.launch { autoRecordDebugLog.appendEvent("onListenerDisconnected 已断开") }
     }
 
@@ -109,8 +116,23 @@ class PaymentNotificationListenerService : NotificationListenerService() {
             return
         }
         val postTime = sbn.postTime
+        val rule = AutoRecordRules.find(
+            packageName = packageName,
+            title = title.orEmpty(),
+            text = content.orEmpty(),
+        )
         scope.launch {
             runCatching {
+                if (rule == null) {
+                    // 非规则包（聊天、系统通知等）不落盘原文，仅对每个包提示一次，避免隐私内容写入日志
+                    if (autoRecordPrefs.debugLogEnabled && reportedUnknownPackages.add(packageName)) {
+                        autoRecordDebugLog.appendSkipped(
+                            packageName = packageName,
+                            reason = "包名不在规则表（同包名只提示一次）",
+                        )
+                    }
+                    return@launch
+                }
                 if (autoRecordPrefs.debugLogEnabled) {
                     autoRecordDebugLog.append(
                         packageName = packageName,
@@ -125,14 +147,9 @@ class PaymentNotificationListenerService : NotificationListenerService() {
                     postTime = postTime,
                 ) ?: run {
                     if (autoRecordPrefs.debugLogEnabled) {
-                        val rule = AutoRecordRules.find(
-                            packageName = packageName,
-                            title = title.orEmpty(),
-                            text = content.orEmpty(),
-                        )
                         autoRecordDebugLog.appendSkipped(
                             packageName = packageName,
-                            reason = if (rule == null) "包名不在规则表" else "未识别出金额或判定为重复",
+                            reason = "未识别出金额或判定为重复",
                         )
                     }
                     return@launch
@@ -148,6 +165,7 @@ class PaymentNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onDestroy() {
+        autoRecordPrefs.listenerConnected = false
         scope.cancel()
         super.onDestroy()
     }

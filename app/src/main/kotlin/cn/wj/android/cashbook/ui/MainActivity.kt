@@ -40,6 +40,8 @@ import cn.wj.android.cashbook.core.common.EXTRA_REMINDER_TARGET
 import cn.wj.android.cashbook.core.common.REMINDER_TARGET_NONE
 import cn.wj.android.cashbook.core.common.SHORTCUTS_TYPE
 import cn.wj.android.cashbook.core.common.ext.logger
+import android.content.ComponentName
+import android.service.notification.NotificationListenerService
 import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordPrefs
 import cn.wj.android.cashbook.core.design.theme.CashbookTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -78,6 +80,7 @@ class MainActivity : AppCompatActivity() {
         logger().i("onCreate(), pendingDeepLink = <$pendingDeepLink>")
 
         requestNotificationPermissionIfNeeded()
+        ensureListenerConnected()
 
         var uiState: ActivityUiState by mutableStateOf(ActivityUiState.Loading)
 
@@ -160,6 +163,27 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    override fun onResume() {
+        super.onResume()
+        ensureListenerConnected()
+    }
+
+    /**
+     * 已开启自动记账但监听服务未连接时，请求系统重新绑定
+     *
+     * 部分机型（如小米）清理后台后不会自动重绑，表现为「通知使用权已授予但收不到任何通知」。
+     */
+    private fun ensureListenerConnected() {
+        if (!autoRecordPrefs.enabled || autoRecordPrefs.listenerConnected) {
+            return
+        }
+        runCatching {
+            NotificationListenerService.requestRebind(
+                ComponentName(packageName, LISTENER_SERVICE_CLASS),
+            )
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -176,6 +200,9 @@ class MainActivity : AppCompatActivity() {
  * The default light scrim, as defined by androidx and the platform:
  * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:activity/activity/src/main/java/androidx/activity/EdgeToEdge.kt;l=35-38;drc=27e7d52e8604a080133e8b842db10c89b4482598
  */
+private const val LISTENER_SERVICE_CLASS =
+    "cn.wj.android.cashbook.autorecord.PaymentNotificationListenerService"
+
 internal val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 
 /**

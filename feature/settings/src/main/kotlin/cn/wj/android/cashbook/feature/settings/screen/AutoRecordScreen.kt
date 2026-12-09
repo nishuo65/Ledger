@@ -188,6 +188,7 @@ internal fun AutoRecordScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var listenerEnabled by remember { mutableStateOf(context.isListenerEnabled()) }
     var notificationsEnabled by remember { mutableStateOf(context.isNotificationsEnabled()) }
+    var listenerConnected by remember { mutableStateOf(context.isListenerConnected()) }
     var selectingAssetOf by remember { mutableStateOf<AutoRecordPendingModel?>(null) }
     var selectingTypeOf by remember { mutableStateOf<AutoRecordPendingModel?>(null) }
     DisposableEffect(lifecycleOwner) {
@@ -195,6 +196,7 @@ internal fun AutoRecordScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 listenerEnabled = context.isListenerEnabled()
                 notificationsEnabled = context.isNotificationsEnabled()
+                listenerConnected = context.isListenerConnected()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -313,7 +315,17 @@ internal fun AutoRecordScreen(
                         },
                     ),
                     headlineContent = { Text(text = stringResource(id = R.string.auto_record_rebind_title)) },
-                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_rebind_hint)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(
+                                id = if (listenerConnected) {
+                                    R.string.auto_record_service_connected
+                                } else {
+                                    R.string.auto_record_service_disconnected
+                                },
+                            ),
+                        )
+                    },
                 )
             }
             item {
@@ -574,6 +586,12 @@ private fun SelectDialog(
 }
 
 /** 通知监听服务是否已获得授权 */
+/** 监听服务是否已与系统连接（由服务自身写入配置） */
+private fun Context.isListenerConnected(): Boolean {
+    return getSharedPreferences("auto_record_prefs", Context.MODE_PRIVATE)
+        .getBoolean("listener_connected", false)
+}
+
 private fun Context.isListenerEnabled(): Boolean {
     return NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
 }
