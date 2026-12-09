@@ -127,6 +127,7 @@ class AutoRecordScreenScreenshotTests {
                 onBackClick = {},
                 onEnabledChange = {},
                 onDebugLogChange = {},
+                onWechatDiagnosticChange = {},
                 onClearLogClick = {},
                 onRefreshLogClick = {},
             )
@@ -147,6 +148,7 @@ class AutoRecordScreenScreenshotTests {
                 onBackClick = {},
                 onEnabledChange = {},
                 onDebugLogChange = {},
+                onWechatDiagnosticChange = {},
                 onClearLogClick = {},
                 onRefreshLogClick = {},
                 onConfirmClick = {},

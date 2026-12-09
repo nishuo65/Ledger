@@ -55,11 +55,19 @@ object AutoRecordRules {
 
     /** 规则列表，按顺序匹配 */
     val RULES: List<AutoRecordRule> = listOf(
-        // 微信：普通聊天消息标题是联系人名，故只认标题里带「微信支付」的通知
+        // 微信：普通聊天消息标题是联系人名，故只认标题命中支付关键词的通知（凭证折叠后标题为「服务通知」）
         AutoRecordRule(
             source = AutoRecordSourceEnum.WECHAT,
             packagePrefixes = listOf("com.tencent.mm"),
-            titleKeywords = listOf("微信支付", "微信支付凭证", "微信收款", "转账"),
+            titleKeywords = listOf(
+                "服务通知",
+                "微信支付",
+                "微信支付凭证",
+                "微信收款",
+                "转账",
+                "支付成功",
+                "收款到账",
+            ),
         ),
         // 支付宝：标题五花八门（交易提醒/支付宝/付款成功…），只按包名放行，交给解析器判定金额与方向
         AutoRecordRule(

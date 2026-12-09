@@ -67,6 +67,7 @@ class AutoRecordViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(
             enabled = autoRecordPrefs.enabled,
             debugLogEnabled = autoRecordPrefs.debugLogEnabled,
+            wechatDiagnostic = autoRecordPrefs.wechatDiagnostic,
         )
         viewModelScope.launch {
             booksRepository.currentBook
@@ -113,6 +114,12 @@ class AutoRecordViewModel @Inject constructor(
     fun updateDebugLogEnabled(enabled: Boolean) {
         autoRecordPrefs.debugLogEnabled = enabled
         _uiState.value = _uiState.value.copy(debugLogEnabled = enabled)
+    }
+
+    /** 切换微信通知诊断开关 */
+    fun updateWechatDiagnostic(enabled: Boolean) {
+        autoRecordPrefs.wechatDiagnostic = enabled
+        _uiState.value = _uiState.value.copy(wechatDiagnostic = enabled)
     }
 
     /** 刷新日志预览 */
@@ -208,6 +215,9 @@ class AutoRecordViewModel @Inject constructor(
 data class AutoRecordUiState(
     val enabled: Boolean = false,
     val debugLogEnabled: Boolean = false,
+
+    /** 微信通知诊断开关 */
+    val wechatDiagnostic: Boolean = false,
     val lastLog: String = "",
     val pendingCount: Int = 0,
     val pendingList: List<AutoRecordPendingModel> = emptyList(),

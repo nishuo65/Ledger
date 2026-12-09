@@ -112,9 +112,6 @@ class PaymentNotificationListenerService : NotificationListenerService() {
         super.onNotificationPosted(sbn)
         val notification = sbn?.notification ?: return
         val packageName = sbn.packageName ?: return
-        if (!autoRecordPrefs.enabled) {
-            return
-        }
         val extras = notification.extras ?: return
         val title = extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString()
         val text = extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()
@@ -126,6 +123,21 @@ class PaymentNotificationListenerService : NotificationListenerService() {
             .distinct()
             .joinToString(separator = " ")
             .ifEmpty { null }
+        // 微信诊断：只落盘、不参与任何判定，且不受「自动记账」总开关影响。
+        // 用于判断微信在本机是否真的投递了支付通知（没有这一行说明微信根本没发通知）
+        if (packageName.startsWith("com.tencent.mm") && autoRecordPrefs.wechatDiagnostic) {
+            scope.launch {
+                autoRecordDebugLog.append(
+                    packageName = packageName,
+                    title = "【微信诊断】title=${title.orEmpty()}",
+                    text = "text=${text.orEmpty()} | big=${bigText.orEmpty()} | key=${sbn.key} " +
+                        "| silent=${extras.getBoolean("android.isSilent")} | group=${sbn.groupKey}",
+                )
+            }
+        }
+        if (!autoRecordPrefs.enabled) {
+            return
+        }
         if (content.isNullOrBlank() && title.isNullOrBlank()) {
             return
         }

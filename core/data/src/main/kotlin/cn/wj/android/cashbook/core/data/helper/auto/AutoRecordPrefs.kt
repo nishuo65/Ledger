@@ -51,6 +51,18 @@ class AutoRecordPrefs @Inject constructor(
         }
 
     /**
+     * 微信通知诊断开关，默认关闭
+     *
+     * 打开后把微信推送的所有通知原文写入调试日志（不受「自动记账」总开关影响），
+     * 仅用于判断微信在本机是否真的会投递支付通知，排查完应关闭。
+     */
+    var wechatDiagnostic: Boolean
+        get() = prefs.getBoolean(KEY_WECHAT_DIAGNOSTIC, false)
+        set(value) {
+            prefs.edit { putBoolean(KEY_WECHAT_DIAGNOSTIC, value) }
+        }
+
+    /**
      * 监听服务是否已与系统连接
      *
      * 由 [cn.wj.android.cashbook.autorecord.PaymentNotificationListenerService] 在连接/断开时写入，
@@ -68,5 +80,6 @@ class AutoRecordPrefs @Inject constructor(
         const val KEY_ENABLED = "enabled"
         const val KEY_DEBUG_LOG = "debug_log"
         const val KEY_LISTENER_CONNECTED = "listener_connected"
+        const val KEY_WECHAT_DIAGNOSTIC = "wechat_diagnostic"
     }
 }

@@ -114,6 +114,7 @@ internal fun AutoRecordRoute(
             }
         },
         onDebugLogChange = viewModel::updateDebugLogEnabled,
+        onWechatDiagnosticChange = viewModel::updateWechatDiagnostic,
         onClearLogClick = viewModel::clearLog,
         onRefreshLogClick = viewModel::refreshLog,
         onConfirmClick = { id ->
@@ -159,6 +160,7 @@ internal fun AutoRecordRoute(
  * @param onBackClick 返回点击回调
  * @param onEnabledChange 自动记账开关回调
  * @param onDebugLogChange 调试日志开关回调
+ * @param onWechatDiagnosticChange 微信通知诊断开关回调
  * @param onClearLogClick 清空日志回调
  * @param onRefreshLogClick 刷新日志回调
  * @param onConfirmClick 确认单条入账回调
@@ -175,6 +177,7 @@ internal fun AutoRecordScreen(
     onBackClick: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onDebugLogChange: (Boolean) -> Unit,
+    onWechatDiagnosticChange: (Boolean) -> Unit,
     onClearLogClick: () -> Unit,
     onRefreshLogClick: () -> Unit,
     onConfirmClick: (Long) -> Unit = {},
@@ -336,6 +339,18 @@ internal fun AutoRecordScreen(
                         Switch(
                             checked = uiState.debugLogEnabled,
                             onCheckedChange = onDebugLogChange,
+                        )
+                    },
+                )
+            }
+            item {
+                CbListItem(
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_wechat_diag_title)) },
+                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_wechat_diag_hint)) },
+                    trailingContent = {
+                        Switch(
+                            checked = uiState.wechatDiagnostic,
+                            onCheckedChange = onWechatDiagnosticChange,
                         )
                     },
                 )

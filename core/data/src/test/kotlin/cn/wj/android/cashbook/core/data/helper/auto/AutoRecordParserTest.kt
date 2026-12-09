@@ -143,4 +143,25 @@ class AutoRecordParserTest {
         val result = AutoRecordParser.parse(wechat, "张三", "我付款了 100元", 1L)
         assertThat(result).isNull()
     }
+
+    @Test
+    fun wechat_service_notification_rule_matched() {
+        val rule = AutoRecordRules.find(wechat, "服务通知", "微信支付凭证 ¥25.00")
+        assertThat(rule).isNotNull()
+        assertThat(rule!!.source).isEqualTo(AutoRecordSourceEnum.WECHAT)
+    }
+
+    @Test
+    fun wechat_chat_message_is_not_matched() {
+        assertThat(AutoRecordRules.find(wechat, "张三", "晚上一起吃饭")).isNull()
+    }
+
+    @Test
+    fun wechat_service_notification_parsed_as_expenditure() {
+        val result = AutoRecordParser.parse(wechat, "服务通知", "微信支付 你已支付25.00元", 1L)
+        assertThat(result).isNotNull()
+        assertThat(result!!.amount).isEqualTo(2500L)
+        assertThat(result.direction).isEqualTo(1)
+    }
+
 }

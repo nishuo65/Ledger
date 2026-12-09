@@ -232,4 +232,6 @@
     <string name="auto_record_rebind_failed">请求失败，请到系统设置里关闭再打开「通知使用权」</string>
     <string name="auto_record_service_connected">监听服务运行中</string>
     <string name="auto_record_service_disconnected">监听服务未运行，点此重新连接</string>
+    <string name="auto_record_wechat_diag_title">微信通知诊断</string>
+    <string name="auto_record_wechat_diag_hint">打开后会把微信的所有通知原文写入调试日志，仅用于排查微信是否推送支付通知，排查完请关闭。</string>
 </resources>
