@@ -124,9 +124,9 @@ import cn.wj.android.cashbook.feature.settings.enums.SettingPasswordStateEnum
 import cn.wj.android.cashbook.feature.settings.navigation.LauncherDrawerActions
 import cn.wj.android.cashbook.feature.settings.navigation.SettingsLauncher
 import cn.wj.android.cashbook.feature.settings.navigation.aboutUsScreen
+import cn.wj.android.cashbook.feature.settings.navigation.autoRecordScreen
 import cn.wj.android.cashbook.feature.settings.navigation.backupAndRecoveryScreen
 import cn.wj.android.cashbook.feature.settings.navigation.naviToAboutUs
-import cn.wj.android.cashbook.feature.settings.navigation.autoRecordScreen
 import cn.wj.android.cashbook.feature.settings.navigation.naviToAutoRecord
 import cn.wj.android.cashbook.feature.settings.navigation.naviToBackupAndRecovery
 import cn.wj.android.cashbook.feature.settings.navigation.naviToSetting
@@ -474,9 +474,9 @@ fun CashbookNavHost(
         )
         // 备份与恢复
         autoRecordScreen(
-                    onRequestPopBackStack = navController::popBackStack,
-                )
-                backupAndRecoveryScreen(
+            onRequestPopBackStack = navController::popBackStack,
+        )
+        backupAndRecoveryScreen(
             onRequestPopBackStack = navController::popBackStackSafety,
             onShowSnackbar = onShowSnackbar,
             onRequestNaviToRecordImport = { fileUri -> navController.naviToRecordImport(fileUri) },

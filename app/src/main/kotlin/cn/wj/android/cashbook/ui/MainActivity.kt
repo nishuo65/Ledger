@@ -16,11 +16,13 @@
 
 package cn.wj.android.cashbook.ui
 
-import android.content.Intent
 import android.Manifest
+import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.service.notification.NotificationListenerService
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -40,15 +42,13 @@ import cn.wj.android.cashbook.core.common.EXTRA_REMINDER_TARGET
 import cn.wj.android.cashbook.core.common.REMINDER_TARGET_NONE
 import cn.wj.android.cashbook.core.common.SHORTCUTS_TYPE
 import cn.wj.android.cashbook.core.common.ext.logger
-import android.content.ComponentName
-import android.service.notification.NotificationListenerService
 import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordPrefs
 import cn.wj.android.cashbook.core.design.theme.CashbookTheme
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {

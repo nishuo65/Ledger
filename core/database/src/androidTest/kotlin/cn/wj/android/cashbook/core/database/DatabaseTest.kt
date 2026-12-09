@@ -1135,7 +1135,6 @@ class DatabaseTest {
         Assert.assertEquals(14, columnCount)
     }
 
-
     /**
      * 端到端校验：从版本 1 依次执行全部迁移到最新 schema
      * - 创建最早版本（1）数据库

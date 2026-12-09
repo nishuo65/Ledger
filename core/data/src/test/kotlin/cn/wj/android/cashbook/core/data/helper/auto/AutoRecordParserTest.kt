@@ -164,7 +164,6 @@ class AutoRecordParserTest {
         assertThat(result.direction).isEqualTo(1)
     }
 
-
     @Test
     fun huawei_wallet_rule_matched() {
         val rule = AutoRecordRules.find("com.huawei.wallet", "华为钱包", "您已支付25.00元")
@@ -186,5 +185,4 @@ class AutoRecordParserTest {
         assertThat(result!!.amount).isEqualTo(2500L)
         assertThat(result.direction).isEqualTo(1)
     }
-
 }

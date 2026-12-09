@@ -22,7 +22,6 @@ import cn.wj.android.cashbook.core.design.theme.CashbookTheme
 import cn.wj.android.cashbook.core.model.enums.AssetClassificationEnum
 import cn.wj.android.cashbook.core.testing.util.captureMultiDevice
 import cn.wj.android.cashbook.core.testing.util.captureMultiTheme
-import cn.wj.android.cashbook.core.ui.DialogState
 import cn.wj.android.cashbook.feature.assets.enums.EditAssetBottomSheetEnum
 import cn.wj.android.cashbook.feature.assets.viewmodel.EditAssetUiState
 import dagger.hilt.android.testing.HiltTestApplication

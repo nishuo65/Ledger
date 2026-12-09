@@ -328,7 +328,6 @@ class SettingViewModel @Inject constructor(
         }
     }
 
-
     fun onReimbursementReminderEnableChanged(enable: Boolean) {
         viewModelScope.launch {
             settingRepository.updateReimbursementReminderEnable(enable)

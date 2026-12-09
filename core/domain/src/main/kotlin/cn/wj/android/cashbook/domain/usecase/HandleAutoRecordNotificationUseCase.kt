@@ -28,7 +28,6 @@ import cn.wj.android.cashbook.core.data.repository.TypeRepository
 import cn.wj.android.cashbook.core.model.enums.AssetClassificationEnum
 import cn.wj.android.cashbook.core.model.enums.RecordTypeCategoryEnum
 import cn.wj.android.cashbook.core.model.enums.TypeLevelEnum
-import cn.wj.android.cashbook.core.model.model.AssetModel
 import cn.wj.android.cashbook.core.model.model.AutoRecordPendingModel
 import cn.wj.android.cashbook.core.model.model.RecordTypeModel
 import kotlinx.coroutines.flow.first

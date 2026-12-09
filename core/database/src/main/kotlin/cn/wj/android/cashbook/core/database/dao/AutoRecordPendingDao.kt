@@ -47,7 +47,7 @@ interface AutoRecordPendingDao {
     /** 统计时间窗口内金额与方向相同的条目数量，用于去重 */
     @Query(
         "SELECT COUNT(*) FROM db_auto_pending WHERE books_id = :booksId AND amount = :amount " +
-            "AND direction = :direction AND ABS(record_time - :recordTime) <= :windowMs"
+            "AND direction = :direction AND ABS(record_time - :recordTime) <= :windowMs",
     )
     suspend fun countSimilar(
         booksId: Long,

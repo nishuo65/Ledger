@@ -16,8 +16,6 @@
 
 package cn.wj.android.cashbook.core.data.repository.impl
 
-import cn.wj.android.cashbook.core.common.SWITCH_INT_OFF
-import cn.wj.android.cashbook.core.common.SWITCH_INT_ON
 import cn.wj.android.cashbook.core.data.repository.asModel
 import cn.wj.android.cashbook.core.data.repository.asTable
 import cn.wj.android.cashbook.core.data.testdoubles.FakeAssetDao

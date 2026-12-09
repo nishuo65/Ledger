@@ -416,7 +416,6 @@ internal fun RecordDetailsSheet(
                         )
                     }
 
-
                     if (recordData.relatedImage.isNotEmpty()) {
                         // 关联图片
                         CbListItem(

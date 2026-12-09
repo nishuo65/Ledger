@@ -20,8 +20,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import cn.wj.android.cashbook.core.common.SWITCH_INT_OFF
-import cn.wj.android.cashbook.core.common.SWITCH_INT_ON
 import cn.wj.android.cashbook.core.database.table.AssetTable
 
 /**

@@ -105,9 +105,9 @@ class EditRecordScreenRenderRegressionTest {
                     onRelatedAssetClick = {},
                     selectAssetBottomSheetContent = {},
                     selectRelatedAssetBottomSheetContent = {},
-                            imageList = emptyList(),
-                            onImageClick = {},
-                            onReimbursableClick = {},
+                    imageList = emptyList(),
+                    onImageClick = {},
+                    onReimbursableClick = {},
                     onSaveClick = {},
                     onBackClick = {},
                 )

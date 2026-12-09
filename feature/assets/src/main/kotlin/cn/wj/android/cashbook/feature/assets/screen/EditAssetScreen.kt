@@ -393,25 +393,25 @@ internal fun SelectAssetClassificationTypeSheet(onItemClick: (ClassificationType
                 ClassificationTypeEnum.entries
                     .filter { it != ClassificationTypeEnum.CREDIT_CARD_ACCOUNT }
                     .forEach { type ->
-                    stickyHeader {
-                        Text(
-                            text = stringResource(id = type.nameResId),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surface)
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
+                        stickyHeader {
+                            Text(
+                                text = stringResource(id = type.nameResId),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surface)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+                        items(type.array) {
+                            SingleLineListItem(
+                                iconResId = it.iconResId,
+                                nameResId = it.nameResId,
+                                onItemClick = { onItemClick(type, it) },
+                            )
+                        }
                     }
-                    items(type.array) {
-                        SingleLineListItem(
-                            iconResId = it.iconResId,
-                            nameResId = it.nameResId,
-                            onItemClick = { onItemClick(type, it) },
-                        )
-                    }
-                }
             },
         )
     }

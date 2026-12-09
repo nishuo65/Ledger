@@ -24,11 +24,9 @@ import cn.wj.android.cashbook.core.model.model.AssetModel
 import cn.wj.android.cashbook.core.testing.repository.FakeAssetRepository
 import cn.wj.android.cashbook.core.testing.repository.FakeRecordRepository
 import cn.wj.android.cashbook.core.testing.util.TestDispatcherRule
-import cn.wj.android.cashbook.core.ui.DialogState
 import cn.wj.android.cashbook.domain.usecase.GetDefaultAssetUseCase
 import cn.wj.android.cashbook.domain.usecase.SaveAssetUseCase
 import cn.wj.android.cashbook.feature.assets.enums.EditAssetBottomSheetEnum
-import cn.wj.android.cashbook.feature.assets.enums.SelectDayEnum
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

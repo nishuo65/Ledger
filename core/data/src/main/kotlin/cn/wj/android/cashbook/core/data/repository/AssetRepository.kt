@@ -16,8 +16,6 @@
 
 package cn.wj.android.cashbook.core.data.repository
 
-import cn.wj.android.cashbook.core.common.SWITCH_INT_OFF
-import cn.wj.android.cashbook.core.common.SWITCH_INT_ON
 import cn.wj.android.cashbook.core.data.helper.AssetHelper
 import cn.wj.android.cashbook.core.database.table.AssetTable
 import cn.wj.android.cashbook.core.model.enums.AssetClassificationEnum

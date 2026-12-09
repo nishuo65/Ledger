@@ -16,16 +16,16 @@
 
 package cn.wj.android.cashbook.feature.settings.screen
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
-import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
-import android.net.Uri
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.widget.Toast
@@ -80,10 +80,10 @@ import cn.wj.android.cashbook.core.model.model.AutoRecordPendingModel
 import cn.wj.android.cashbook.core.ui.R
 import cn.wj.android.cashbook.feature.settings.viewmodel.AutoRecordUiState
 import cn.wj.android.cashbook.feature.settings.viewmodel.AutoRecordViewModel
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlinx.coroutines.launch
 
 /**
  * 自动记账设置界面
