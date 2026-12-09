@@ -104,6 +104,11 @@ object ProjectSetting {
 
         /** 根据日期时间生成对应版本号 */
         private fun generateVersionCode(): Int {
+            // 本地连续出包时可用环境变量覆盖，避免守护进程/配置缓存把版本号固定成同一个值
+            val override = System.getProperty("cashbook.versionCode")
+                ?: System.getenv("CASHBOOK_VERSION_CODE")
+            println("> Task :build-logic:versionCodeOverride = <" + override + ">")
+            override?.toIntOrNull()?.let { return it }
             val sdf = SimpleDateFormat("yyMMddHH", Locale.getDefault())
             val formatDate = sdf.format(Date())
             val versionCode = formatDate.toIntOrNull() ?: 10001

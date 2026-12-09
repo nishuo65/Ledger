@@ -80,7 +80,13 @@ class PaymentNotificationListenerService : NotificationListenerService() {
         val title = extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString()
         val text = extras.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString()
         val bigText = extras.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT)?.toString()
-        val content = text ?: bigText
+        // 支付宝/银行常把金额、商户放在 EXTRA_BIG_TEXT（展开后才可见），只取 EXTRA_TEXT 会丢金额
+        val content = listOfNotNull(text, bigText)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .joinToString(separator = " ")
+            .ifEmpty { null }
         if (content.isNullOrBlank() && title.isNullOrBlank()) {
             return
         }
