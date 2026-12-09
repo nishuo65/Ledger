@@ -1,3 +1,9 @@
+> **本仓库的个人改造说明**
+>
+> 这是 [Cashbook](https://github.com/WangJie0822/Cashbook)（作者 王杰，Apache-2.0）的个人向改造版，主要改动：
+> 精简掉不可见资产 / 信用卡 / 待报销 / 标签 / 多账本 UI / 在线更新，并新增「通知自动记账」（监听微信支付、支付宝、银行的通知，自动生成待确认账单）。
+> 原始版权归原作者所有，本仓库沿用 Apache-2.0 许可。
+
 # Cashbook
 
 [![Build](https://github.com/WangJie0822/Cashbook/actions/workflows/Build.yaml/badge.svg)](https://github.com/WangJie0822/Cashbook/actions/workflows/Build.yaml)
