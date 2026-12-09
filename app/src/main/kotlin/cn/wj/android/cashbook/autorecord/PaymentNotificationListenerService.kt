@@ -35,13 +35,13 @@ import cn.wj.android.cashbook.core.data.repository.BooksRepository
 import cn.wj.android.cashbook.domain.usecase.HandleAutoRecordNotificationUseCase
 import cn.wj.android.cashbook.ui.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 /**
  * 支付通知监听服务
@@ -68,6 +68,24 @@ class PaymentNotificationListenerService : NotificationListenerService() {
     lateinit var autoRecordDebugLog: AutoRecordDebugLog
 
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** 生命周期打点用的 IO 作用域 */
+    private val eventScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        eventScope.launch { autoRecordDebugLog.appendEvent("onCreate") }
+    }
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        eventScope.launch { autoRecordDebugLog.appendEvent("onListenerConnected 已连接") }
+    }
+
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        eventScope.launch { autoRecordDebugLog.appendEvent("onListenerDisconnected 已断开") }
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         super.onNotificationPosted(sbn)

@@ -77,6 +77,16 @@ class AutoRecordDebugLog @Inject constructor(
         )
     }
 
+    /** 追加一条服务生命周期事件（不受「记录原始通知」开关影响，便于排查服务是否被系统绑定） */
+    suspend fun appendEvent(event: String) {
+        writeLine(
+            "%s|[service] %s".format(
+                TIME_FORMATTER.format(Date()),
+                event.replace("\n", " "),
+            ),
+        )
+    }
+
     /** 读取全部日志内容，不存在时返回空串 */
     suspend fun read(): String = mutex.withLock {
         runCatching {
