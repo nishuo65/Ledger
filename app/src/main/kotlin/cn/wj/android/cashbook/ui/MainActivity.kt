@@ -17,10 +17,14 @@
 package cn.wj.android.cashbook.ui
 
 import android.content.Intent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.DisposableEffect
@@ -36,8 +40,10 @@ import cn.wj.android.cashbook.core.common.EXTRA_REMINDER_TARGET
 import cn.wj.android.cashbook.core.common.REMINDER_TARGET_NONE
 import cn.wj.android.cashbook.core.common.SHORTCUTS_TYPE
 import cn.wj.android.cashbook.core.common.ext.logger
+import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordPrefs
 import cn.wj.android.cashbook.core.design.theme.CashbookTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -46,6 +52,15 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+
+    /** 自动记账开关偏好，用于判断是否需要申请通知权限 */
+    @Inject
+    lateinit var autoRecordPrefs: AutoRecordPrefs
+
+    /** 通知权限申请器 */
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { }
 
     /** 待消费的深链意图（快捷方式 + 提醒通知统一） */
     private var pendingDeepLink by mutableStateOf<PendingDeepLink>(PendingDeepLink.None)
@@ -61,6 +76,8 @@ class MainActivity : AppCompatActivity() {
             reminderAssetId = intent.getLongExtra(EXTRA_REMINDER_ASSET_ID, -1L),
         )
         logger().i("onCreate(), pendingDeepLink = <$pendingDeepLink>")
+
+        requestNotificationPermissionIfNeeded()
 
         var uiState: ActivityUiState by mutableStateOf(ActivityUiState.Loading)
 
@@ -121,6 +138,26 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * 已开启自动记账但缺少通知权限时申请一次
+     *
+     * Android 13 起未授予 POST_NOTIFICATIONS 时应用无法弹出通知，待确认提醒会静默失败。
+     */
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return
+        }
+        if (!autoRecordPrefs.enabled) {
+            return
+        }
+        val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            return
+        }
+        requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     override fun onNewIntent(intent: Intent) {

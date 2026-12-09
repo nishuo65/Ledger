@@ -66,6 +66,17 @@ class AutoRecordDebugLog @Inject constructor(
         )
     }
 
+    /** 追加一条未生成待确认的原因记录 */
+    suspend fun appendSkipped(packageName: String, reason: String) {
+        writeLine(
+            "%s|%s|[skip] %s".format(
+                TIME_FORMATTER.format(Date()),
+                packageName,
+                reason.replace("\n", " "),
+            ),
+        )
+    }
+
     /** 读取全部日志内容，不存在时返回空串 */
     suspend fun read(): String = mutex.withLock {
         runCatching {

@@ -16,11 +16,28 @@
 
 package cn.wj.android.cashbook.feature.settings.screen
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ComponentName
+import android.content.Context
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,21 +45,43 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cn.wj.android.cashbook.core.common.ext.toMoneyString
+import cn.wj.android.cashbook.core.design.component.CbAlertDialog
+import cn.wj.android.cashbook.core.design.component.CbCard
 import cn.wj.android.cashbook.core.design.component.CbHorizontalDivider
 import cn.wj.android.cashbook.core.design.component.CbListItem
 import cn.wj.android.cashbook.core.design.component.CbScaffold
+import cn.wj.android.cashbook.core.design.component.CbTextButton
 import cn.wj.android.cashbook.core.design.component.CbTopAppBar
 import cn.wj.android.cashbook.core.design.theme.rememberHapticOnClick
+import cn.wj.android.cashbook.core.model.enums.AutoRecordSourceEnum
+import cn.wj.android.cashbook.core.model.model.AutoRecordPendingModel
 import cn.wj.android.cashbook.core.ui.R
 import cn.wj.android.cashbook.feature.settings.viewmodel.AutoRecordUiState
 import cn.wj.android.cashbook.feature.settings.viewmodel.AutoRecordViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * 自动记账设置界面
@@ -56,14 +95,59 @@ internal fun AutoRecordRoute(
     viewModel: AutoRecordViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val confirmFailedText = stringResource(id = R.string.auto_record_pending_confirm_failed)
+    val copiedText = stringResource(id = R.string.auto_record_log_copied)
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { }
     AutoRecordScreen(
         modifier = modifier,
         uiState = uiState,
         onBackClick = onRequestPopBackStack,
-        onEnabledChange = viewModel::updateEnabled,
+        onEnabledChange = { enabled ->
+            viewModel.updateEnabled(enabled)
+            if (enabled) {
+                context.requestNotificationPermissionIfNeeded(notificationPermissionLauncher)
+            }
+        },
         onDebugLogChange = viewModel::updateDebugLogEnabled,
         onClearLogClick = viewModel::clearLog,
         onRefreshLogClick = viewModel::refreshLog,
+        onConfirmClick = { id ->
+            scope.launch {
+                val success = viewModel.confirm(id)
+                if (!success) {
+                    Toast.makeText(context, confirmFailedText, Toast.LENGTH_SHORT).show()
+                }
+            }
+        },
+        onConfirmAllClick = {
+            scope.launch {
+                val successCount = viewModel.confirmAll()
+                if (successCount == 0) {
+                    Toast.makeText(context, confirmFailedText, Toast.LENGTH_SHORT).show()
+                }
+            }
+        },
+        onRejectClick = { id ->
+            scope.launch { viewModel.reject(id) }
+        },
+        onCopyLogClick = {
+            scope.launch {
+                val log = viewModel.readFullLog()
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("cashbook_auto_record_log", log))
+                Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
+            }
+        },
+        onAssetSelect = { id, assetId ->
+            scope.launch { viewModel.updateAssetId(id, assetId) }
+        },
+        onTypeSelect = { id, typeId ->
+            scope.launch { viewModel.updateTypeId(id, typeId) }
+        },
     )
 }
 
@@ -76,6 +160,11 @@ internal fun AutoRecordRoute(
  * @param onDebugLogChange 调试日志开关回调
  * @param onClearLogClick 清空日志回调
  * @param onRefreshLogClick 刷新日志回调
+ * @param onConfirmClick 确认单条入账回调
+ * @param onConfirmAllClick 全部确认回调
+ * @param onRejectClick 忽略单条回调
+ * @param onAssetSelect 选择账户回调
+ * @param onTypeSelect 选择分类回调
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,8 +176,29 @@ internal fun AutoRecordScreen(
     onDebugLogChange: (Boolean) -> Unit,
     onClearLogClick: () -> Unit,
     onRefreshLogClick: () -> Unit,
+    onConfirmClick: (Long) -> Unit = {},
+    onConfirmAllClick: () -> Unit = {},
+    onRejectClick: (Long) -> Unit = {},
+    onAssetSelect: (Long, Long) -> Unit = { _, _ -> },
+    onTypeSelect: (Long, Long) -> Unit = { _, _ -> },
+    onCopyLogClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var listenerEnabled by remember { mutableStateOf(context.isListenerEnabled()) }
+    var notificationsEnabled by remember { mutableStateOf(context.isNotificationsEnabled()) }
+    var selectingAssetOf by remember { mutableStateOf<AutoRecordPendingModel?>(null) }
+    var selectingTypeOf by remember { mutableStateOf<AutoRecordPendingModel?>(null) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                listenerEnabled = context.isListenerEnabled()
+                notificationsEnabled = context.isNotificationsEnabled()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     CbScaffold(
         modifier = modifier,
         topBar = {
@@ -120,13 +230,62 @@ internal fun AutoRecordScreen(
                 CbListItem(
                     modifier = Modifier.clickable(
                         onClick = rememberHapticOnClick {
-                            context.startActivity(
-                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
-                            )
+                            val detailIntent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                                .putExtra(
+                                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                                    ComponentName(context.packageName, LISTENER_SERVICE_CLASS),
+                                )
+                            val started = runCatching { context.startActivity(detailIntent) }.isSuccess
+                            if (!started) {
+                                runCatching {
+                                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                }
+                            }
                         },
                     ),
                     headlineContent = { Text(text = stringResource(id = R.string.auto_record_permission_title)) },
-                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_permission_hint)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(
+                                id = if (listenerEnabled) {
+                                    R.string.auto_record_permission_granted
+                                } else {
+                                    R.string.auto_record_permission_hint
+                                },
+                            ),
+                        )
+                    },
+                )
+            }
+            item {
+                CbListItem(
+                    modifier = Modifier.clickable(
+                        onClick = rememberHapticOnClick {
+                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            val started = runCatching { context.startActivity(intent) }.isSuccess
+                            if (!started) {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                            .setData(Uri.fromParts("package", context.packageName, null)),
+                                    )
+                                }
+                            }
+                        },
+                    ),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_notification_title)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(
+                                id = if (notificationsEnabled) {
+                                    R.string.auto_record_notification_granted
+                                } else {
+                                    R.string.auto_record_notification_hint
+                                },
+                            ),
+                        )
+                    },
                 )
             }
             item {
@@ -155,7 +314,45 @@ internal fun AutoRecordScreen(
                             ),
                         )
                     },
+                    trailingContent = if (uiState.pendingList.isNotEmpty()) {
+                        {
+                            CbTextButton(onClick = onConfirmAllClick) {
+                                Text(text = stringResource(id = R.string.auto_record_pending_confirm_all))
+                            }
+                        }
+                    } else {
+                        null
+                    },
                 )
+            }
+            if (uiState.pendingList.isEmpty()) {
+                item {
+                    Text(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        text = stringResource(id = R.string.auto_record_pending_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    )
+                }
+            } else {
+                items(
+                    count = uiState.pendingList.size,
+                    key = { index -> uiState.pendingList[index].id },
+                ) { index ->
+                    val pending = uiState.pendingList[index]
+                    PendingItem(
+                        pending = pending,
+                        assetName = uiState.assetNameOf(pending.assetId),
+                        typeName = uiState.typeNameOf(pending.typeId),
+                        onAssetClick = { selectingAssetOf = pending },
+                        onTypeClick = { selectingTypeOf = pending },
+                        onConfirmClick = { onConfirmClick(pending.id) },
+                        onRejectClick = { onRejectClick(pending.id) },
+                    )
+                }
+            }
+            item {
+                CbHorizontalDivider(modifier = Modifier.padding(horizontal = 8.dp))
             }
             item {
                 CbListItem(
@@ -173,19 +370,225 @@ internal fun AutoRecordScreen(
             }
             item {
                 CbListItem(
+                    modifier = Modifier.clickable(onClick = rememberHapticOnClick { onCopyLogClick() }),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_log_copy)) },
+                )
+            }
+            item {
+                CbListItem(
                     modifier = Modifier.clickable(onClick = rememberHapticOnClick { onClearLogClick() }),
                     headlineContent = { Text(text = stringResource(id = R.string.auto_record_log_clear)) },
                 )
             }
-            item {
-                Column(modifier = Modifier.padding(16.dp)) {
+        }
+    }
+    selectingAssetOf?.let { pending ->
+        SelectDialog(
+            title = stringResource(id = R.string.auto_record_pending_select_asset),
+            options = uiState.assets.map { it.id to it.name },
+            onDismiss = { selectingAssetOf = null },
+            onSelect = { assetId ->
+                selectingAssetOf = null
+                onAssetSelect(pending.id, assetId)
+            },
+        )
+    }
+    selectingTypeOf?.let { pending ->
+        SelectDialog(
+            title = stringResource(id = R.string.auto_record_pending_select_type),
+            options = uiState.typesOf(pending.direction).map { it.id to it.name },
+            onDismiss = { selectingTypeOf = null },
+            onSelect = { typeId ->
+                selectingTypeOf = null
+                onTypeSelect(pending.id, typeId)
+            },
+        )
+    }
+}
+
+/**
+ * 待确认条目
+ *
+ * @param pending 待确认数据
+ * @param assetName 匹配到的账户名称
+ * @param typeName 匹配到的分类名称
+ * @param onAssetClick 点击选择账户回调
+ * @param onTypeClick 点击选择分类回调
+ * @param onConfirmClick 点击确认回调
+ * @param onRejectClick 点击忽略回调
+ */
+@Composable
+private fun PendingItem(
+    modifier: Modifier = Modifier,
+    pending: AutoRecordPendingModel,
+    assetName: String?,
+    typeName: String?,
+    onAssetClick: () -> Unit,
+    onTypeClick: () -> Unit,
+    onConfirmClick: () -> Unit,
+    onRejectClick: () -> Unit,
+) {
+    val unsetText = stringResource(id = R.string.auto_record_pending_unset)
+    val isIncome = pending.direction == AutoRecordPendingModel.DIRECTION_INCOME
+    val amountText = (if (isIncome) "+" else "-") + pending.amount.toMoneyString()
+    val amountColor = if (isIncome) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
+    val sourceText = stringResource(id = pending.source.labelRes())
+    val timeText = remember(pending.recordTime) { TIME_FORMAT.format(Date(pending.recordTime)) }
+    CbCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = pending.merchant.ifBlank { pending.rawTitle },
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = amountText,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = amountColor,
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(id = R.string.auto_record_pending_time, timeText, sourceText),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CbTextButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onAssetClick,
+                ) {
                     Text(
-                        text = stringResource(id = R.string.auto_record_pending_coming_soon),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        text = stringResource(
+                            id = R.string.auto_record_pending_asset,
+                            assetName ?: unsetText,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                }
+                CbTextButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onTypeClick,
+                ) {
+                    Text(
+                        text = stringResource(
+                            id = R.string.auto_record_pending_type,
+                            typeName ?: unsetText,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                CbTextButton(onClick = onRejectClick) {
+                    Text(text = stringResource(id = R.string.auto_record_pending_ignore))
+                }
+                CbTextButton(onClick = onConfirmClick) {
+                    Text(text = stringResource(id = R.string.auto_record_pending_confirm))
                 }
             }
         }
     }
 }
+
+/**
+ * 单选对话框
+ *
+ * @param title 标题
+ * @param options 选项列表，元素为 id 到名称
+ * @param onDismiss 关闭回调
+ * @param onSelect 选中回调
+ */
+@Composable
+private fun SelectDialog(
+    title: String,
+    options: List<Pair<Long, String>>,
+    onDismiss: () -> Unit,
+    onSelect: (Long) -> Unit,
+) {
+    CbAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = title) },
+        confirmButton = {
+            CbTextButton(onClick = onDismiss) {
+                Text(text = stringResource(id = android.R.string.cancel))
+            }
+        },
+        text = {
+            LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                items(count = options.size, key = { index -> options[index].first }) { index ->
+                    val option = options[index]
+                    CbListItem(
+                        modifier = Modifier.clickable { onSelect(option.first) },
+                        headlineContent = { Text(text = option.second) },
+                    )
+                }
+            }
+        },
+    )
+}
+
+/** 通知监听服务是否已获得授权 */
+private fun Context.isListenerEnabled(): Boolean {
+    return NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+}
+
+/**
+ * 开启自动记账时申请通知权限
+ *
+ * Android 13 起缺少 POST_NOTIFICATIONS 时无法弹出待确认提醒。
+ */
+private fun Context.requestNotificationPermissionIfNeeded(
+    launcher: androidx.activity.result.ActivityResultLauncher<String>,
+) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        return
+    }
+    val granted = ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.POST_NOTIFICATIONS,
+    ) == PackageManager.PERMISSION_GRANTED
+    if (granted) {
+        return
+    }
+    launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+}
+
+/** 应用通知权限是否已开启 */
+private fun Context.isNotificationsEnabled(): Boolean {
+    return NotificationManagerCompat.from(this).areNotificationsEnabled()
+}
+
+/** 来源展示文案 */
+private fun AutoRecordSourceEnum.labelRes(): Int {
+    return when (this) {
+        AutoRecordSourceEnum.WECHAT -> R.string.auto_record_pending_source_wechat
+        AutoRecordSourceEnum.ALIPAY -> R.string.auto_record_pending_source_alipay
+        AutoRecordSourceEnum.BANK -> R.string.auto_record_pending_source_bank
+        AutoRecordSourceEnum.OTHER -> R.string.auto_record_pending_source_other
+    }
+}
+
+/** 记录时间展示格式 */
+private val TIME_FORMAT = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+
+/** 通知监听服务完整类名，跳转系统授权详情页用。 */
+private const val LISTENER_SERVICE_CLASS =
+    "cn.wj.android.cashbook.autorecord.PaymentNotificationListenerService"

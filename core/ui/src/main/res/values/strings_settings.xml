@@ -195,6 +195,7 @@
     <string name="auto_record_switch_title">启用自动记账</string>
     <string name="auto_record_switch_hint">从支付通知中自动识别交易，先进入待确认列表</string>
     <string name="auto_record_permission_title">通知使用权</string>
+    <string name="auto_record_permission_granted">已获得通知使用权（点击可再次进入系统设置）</string>
     <string name="auto_record_permission_hint">需在系统设置中授予，否则无法读取支付通知</string>
     <string name="auto_record_debug_title">记录原始通知</string>
     <string name="auto_record_debug_hint">调试用：保存收到的通知原文，便于修正识别规则</string>
@@ -204,4 +205,25 @@
     <string name="auto_record_log_empty">暂无日志</string>
     <string name="auto_record_log_clear">清空日志</string>
     <string name="auto_record_pending_coming_soon">待确认列表界面将在下一批提供。</string>
+
+    <string name="auto_record_notification_title">应用通知权限</string>
+    <string name="auto_record_notification_granted">已获得通知权限，识别到交易会提醒你确认</string>
+    <string name="auto_record_notification_hint">未获得通知权限，识别到交易后无法弹出提醒，请允许通知</string>
+    <string name="auto_record_pending_empty">暂无待确认交易</string>
+    <string name="auto_record_pending_asset">账户：%1$s</string>
+    <string name="auto_record_pending_type">分类：%1$s</string>
+    <string name="auto_record_pending_unset">未选择</string>
+    <string name="auto_record_pending_confirm">确认入账</string>
+    <string name="auto_record_pending_ignore">忽略</string>
+    <string name="auto_record_pending_confirm_all">全部确认</string>
+    <string name="auto_record_pending_select_asset">选择账户</string>
+    <string name="auto_record_pending_select_type">选择分类</string>
+    <string name="auto_record_pending_confirm_failed">入账失败，请先选择账户和分类</string>
+    <string name="auto_record_pending_source_wechat">微信</string>
+    <string name="auto_record_pending_source_alipay">支付宝</string>
+    <string name="auto_record_pending_source_bank">银行</string>
+    <string name="auto_record_pending_source_other">其他</string>
+    <string name="auto_record_pending_time">%1$s 来自%2$s</string>
+    <string name="auto_record_log_copy">复制日志</string>
+    <string name="auto_record_log_copied">日志已复制到剪贴板</string>
 </resources>

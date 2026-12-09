@@ -95,4 +95,52 @@ class AutoRecordParserTest {
         assertThat(result).isNotNull()
         assertThat(result!!.amount).isEqualTo(123450L)
     }
+
+    // 以下 4 条为真机抓到的真实通知原文，用于防止规则收紧后回退
+
+    @Test
+    fun real_alipay_trade_reminder() {
+        val result = AutoRecordParser.parse(
+            alipay,
+            "交易提醒",
+            "你有一笔0.01元的支出，点此查看详情。",
+            1L,
+        )
+        assertThat(result).isNotNull()
+        assertThat(result!!.source).isEqualTo(AutoRecordSourceEnum.ALIPAY)
+        assertThat(result.amount).isEqualTo(1L)
+        assertThat(result.direction).isEqualTo(1)
+    }
+
+    @Test
+    fun real_cmb_bank_notification() {
+        val result = AutoRecordParser.parse(
+            "cmb.pb",
+            "招商银行",
+            "您账户3313于12月09日02:19在支付宝快捷支付0.01元",
+            1L,
+        )
+        assertThat(result).isNotNull()
+        assertThat(result!!.source).isEqualTo(AutoRecordSourceEnum.BANK)
+        assertThat(result.amount).isEqualTo(1L)
+        assertThat(result.direction).isEqualTo(1)
+    }
+
+    @Test
+    fun real_alipay_income_notification() {
+        val result = AutoRecordParser.parse(
+            alipay,
+            "交易提醒",
+            "你有一笔0.01元的收入，点此查看详情。",
+            1L,
+        )
+        assertThat(result).isNotNull()
+        assertThat(result!!.direction).isEqualTo(2)
+    }
+
+    @Test
+    fun wechat_plain_chat_message_is_ignored() {
+        val result = AutoRecordParser.parse(wechat, "张三", "我付款了 100元", 1L)
+        assertThat(result).isNull()
+    }
 }

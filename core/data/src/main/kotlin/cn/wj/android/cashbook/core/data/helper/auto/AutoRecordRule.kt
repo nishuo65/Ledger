@@ -55,31 +55,52 @@ object AutoRecordRules {
 
     /** 规则列表，按顺序匹配 */
     val RULES: List<AutoRecordRule> = listOf(
-        // 微信
+        // 微信：普通聊天消息标题是联系人名，故只认标题里带「微信支付」的通知
         AutoRecordRule(
             source = AutoRecordSourceEnum.WECHAT,
             packagePrefixes = listOf("com.tencent.mm"),
-            titleKeywords = listOf("微信支付", "微信支付凭证", "付款", "收款"),
+            titleKeywords = listOf("微信支付", "微信支付凭证", "微信收款", "转账"),
         ),
-        // 支付宝
+        // 支付宝：标题五花八门（交易提醒/支付宝/付款成功…），只按包名放行，交给解析器判定金额与方向
         AutoRecordRule(
             source = AutoRecordSourceEnum.ALIPAY,
             packagePrefixes = listOf("com.eg.android.AlipayGphone"),
-            titleKeywords = listOf("支付宝"),
-            textKeywords = listOf("成功付款", "付款成功", "收款"),
         ),
-        // 银行
+        // 银行：各行动账通知文案差异极大，同样只按包名放行
         AutoRecordRule(
             source = AutoRecordSourceEnum.BANK,
             packagePrefixes = listOf(
+                // 招商银行
                 "com.cmbchina.ccd.pluto.cmbActivity",
+                "cmb.pb",
+                // 工商银行
                 "com.icbc",
+                // 建设银行
                 "com.chinamworld.main",
+                "com.ccb.longjiLife",
+                // 民生银行
                 "cn.com.cmbc.newmbank",
+                // 农业银行
                 "com.android.bankabc",
+                // 交通银行
                 "com.bankcomm",
+                // 广发银行
                 "com.cgbchina",
+                // 浦发银行
                 "com.spdb.mobilebank.per",
+                // 中信银行
+                "com.ecitic.bank.mobile",
+                // 平安银行
+                "com.pingan.paces.ccms",
+                // 中国银行
+                "com.chinamworld.bocmbci",
+                // 云闪付
+                "com.unionpay",
+                // 小米钱包 / 小米支付（NFC 与小米钱包扫码走这里）
+                "com.miui.wallet",
+                "com.mipay.wallet",
+                "com.xiaomi.wallet",
+                "com.miui.pay",
             ),
         ),
     )

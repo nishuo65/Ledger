@@ -29,6 +29,7 @@ import androidx.core.app.NotificationCompat
 import cn.wj.android.cashbook.R
 import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordDebugLog
 import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordPrefs
+import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordRules
 import cn.wj.android.cashbook.core.data.repository.AutoRecordPendingRepository
 import cn.wj.android.cashbook.core.data.repository.BooksRepository
 import cn.wj.android.cashbook.domain.usecase.HandleAutoRecordNotificationUseCase
@@ -98,7 +99,20 @@ class PaymentNotificationListenerService : NotificationListenerService() {
                     title = title,
                     text = content,
                     postTime = postTime,
-                ) ?: return@launch
+                ) ?: run {
+                    if (autoRecordPrefs.debugLogEnabled) {
+                        val rule = AutoRecordRules.find(
+                            packageName = packageName,
+                            title = title.orEmpty(),
+                            text = content.orEmpty(),
+                        )
+                        autoRecordDebugLog.appendSkipped(
+                            packageName = packageName,
+                            reason = if (rule == null) "包名不在规则表" else "未识别出金额或判定为重复",
+                        )
+                    }
+                    return@launch
+                }
                 notifyPending(pending.booksId)
             }.onFailure { throwable ->
                 Log.e(TAG, "handle auto record notification failed, pkg=$packageName", throwable)

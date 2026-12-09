@@ -57,10 +57,10 @@ object AutoRecordParser {
     private val IGNORE_KEYWORDS = listOf("验证码", "账单提醒", "还款提醒", "额度", "理财")
 
     /** 收入方向关键词 */
-    private val INCOME_KEYWORDS = listOf("收款", "入账", "转入", "退款", "到账")
+    private val INCOME_KEYWORDS = listOf("收款", "入账", "转入", "退款", "到账", "收入")
 
     /** 支出方向关键词 */
-    private val EXPENDITURE_KEYWORDS = listOf("支付", "付款", "消费", "扣款", "转出")
+    private val EXPENDITURE_KEYWORDS = listOf("支付", "付款", "消费", "扣款", "转出", "支出")
 
     /** 判断方向前需要剔除的品牌词，避免把「微信支付」当成支出动词 */
     private val BRAND_KEYWORDS = listOf(
