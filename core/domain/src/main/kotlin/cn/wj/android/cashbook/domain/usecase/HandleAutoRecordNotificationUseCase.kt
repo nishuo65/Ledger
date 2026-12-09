@@ -23,6 +23,7 @@ import cn.wj.android.cashbook.core.data.helper.auto.AutoRecordParser
 import cn.wj.android.cashbook.core.data.repository.AssetRepository
 import cn.wj.android.cashbook.core.data.repository.AutoRecordPendingRepository
 import cn.wj.android.cashbook.core.data.repository.BooksRepository
+import cn.wj.android.cashbook.core.data.repository.RecordRepository
 import cn.wj.android.cashbook.core.data.repository.TypeRepository
 import cn.wj.android.cashbook.core.model.enums.AssetClassificationEnum
 import cn.wj.android.cashbook.core.model.enums.RecordTypeCategoryEnum
@@ -45,6 +46,7 @@ class HandleAutoRecordNotificationUseCase @Inject constructor(
     private val booksRepository: BooksRepository,
     private val assetRepository: AssetRepository,
     private val typeRepository: TypeRepository,
+    private val recordRepository: RecordRepository,
     @Dispatcher(CashbookDispatchers.IO) private val coroutineContext: CoroutineContext,
 ) {
 
@@ -72,6 +74,20 @@ class HandleAutoRecordNotificationUseCase @Inject constructor(
             recordTime = postTime,
         )
         if (duplicated > 0) {
+            return@withContext null
+        }
+
+        // 2.1 已入账去重：同一笔交易的第二条通知可能在用户确认之后才到
+        // （支付宝先通知、银行几分钟后才推），此时待确认列表已空，
+        // 需要回到正式记录里查同金额记录，避免同一笔钱记两次。
+        val windowMs = AutoRecordPendingRepository.SIMILAR_WINDOW_MS
+        val alreadyRecorded = recordRepository.queryByTimeAndAmount(
+            booksId = booksId,
+            startTime = postTime - windowMs,
+            endTime = postTime + windowMs,
+            amount = result.amount,
+        )
+        if (alreadyRecorded.isNotEmpty()) {
             return@withContext null
         }
 
