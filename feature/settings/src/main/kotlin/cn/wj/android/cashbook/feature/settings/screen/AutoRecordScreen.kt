@@ -24,6 +24,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import android.net.Uri
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
@@ -192,6 +193,7 @@ internal fun AutoRecordScreen(
     var listenerEnabled by remember { mutableStateOf(context.isListenerEnabled()) }
     var notificationsEnabled by remember { mutableStateOf(context.isNotificationsEnabled()) }
     var listenerConnected by remember { mutableStateOf(context.isListenerConnected()) }
+    var batteryUnrestricted by remember { mutableStateOf(context.isIgnoringBatteryOptimizations()) }
     var selectingAssetOf by remember { mutableStateOf<AutoRecordPendingModel?>(null) }
     var selectingTypeOf by remember { mutableStateOf<AutoRecordPendingModel?>(null) }
     DisposableEffect(lifecycleOwner) {
@@ -200,6 +202,7 @@ internal fun AutoRecordScreen(
                 listenerEnabled = context.isListenerEnabled()
                 notificationsEnabled = context.isNotificationsEnabled()
                 listenerConnected = context.isListenerConnected()
+                batteryUnrestricted = context.isIgnoringBatteryOptimizations()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -329,6 +332,60 @@ internal fun AutoRecordScreen(
                             ),
                         )
                     },
+                )
+            }
+            item {
+                CbListItem(
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_guide_title)) },
+                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_battery_hint)) },
+                )
+            }
+            item {
+                CbListItem(
+                    modifier = Modifier.clickable(
+                        onClick = rememberHapticOnClick {
+                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                                .setData(Uri.fromParts("package", context.packageName, null))
+                            val started = runCatching { context.startActivity(intent) }.isSuccess
+                            if (!started) {
+                                runCatching {
+                                    context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                                }
+                            }
+                        },
+                    ),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_battery_title)) },
+                    supportingContent = {
+                        Text(
+                            text = stringResource(
+                                id = if (batteryUnrestricted) {
+                                    R.string.auto_record_battery_granted
+                                } else {
+                                    R.string.auto_record_battery_hint
+                                },
+                            ),
+                        )
+                    },
+                )
+            }
+            item {
+                CbListItem(
+                    modifier = Modifier.clickable(
+                        onClick = rememberHapticOnClick { context.openAutoStartSettings() },
+                    ),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_autostart_title)) },
+                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_autostart_hint)) },
+                )
+            }
+            item {
+                CbListItem(
+                    modifier = Modifier.clickable(
+                        onClick = rememberHapticOnClick {
+                            Toast.makeText(context, R.string.auto_record_lock_toast, Toast.LENGTH_LONG).show()
+                        },
+                    ),
+                    headlineContent = { Text(text = stringResource(id = R.string.auto_record_lock_title)) },
+                    supportingContent = { Text(text = stringResource(id = R.string.auto_record_lock_hint)) },
                 )
             }
             item {
@@ -602,6 +659,50 @@ private fun SelectDialog(
 
 /** 通知监听服务是否已获得授权 */
 /** 监听服务是否已与系统连接（由服务自身写入配置） */
+/**
+ * 是否已豁免电池优化
+ *
+ * HyperOS/MIUI 的省电策略会在休眠后杀掉监听服务，落到「无限制」才能长期存活。
+ */
+private fun Context.isIgnoringBatteryOptimizations(): Boolean = runCatching {
+    val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
+    powerManager?.isIgnoringBatteryOptimizations(packageName) == true
+}.getOrDefault(false)
+
+/**
+ * 跳转各厂商的「自启动管理」页
+ *
+ * 没有统一 API，只能按厂商安全中心组件名尝试，全部失败则回落到应用详情页。
+ */
+private fun Context.openAutoStartSettings() {
+    val candidates = listOf(
+        // 小米 / Redmi
+        ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+        // 华为 / 荣耀
+        ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
+        // OPPO / 一加 / realme
+        ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"),
+        ComponentName("com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"),
+        // vivo
+        ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"),
+        // 三星
+        ComponentName("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+    )
+    val opened = candidates.any { component ->
+        runCatching {
+            startActivity(Intent().setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isSuccess
+    }
+    if (!opened) {
+        runCatching {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.fromParts("package", packageName, null)),
+            )
+        }
+    }
+}
+
 private fun Context.isListenerConnected(): Boolean {
     return getSharedPreferences("auto_record_prefs", Context.MODE_PRIVATE)
         .getBoolean("listener_connected", false)

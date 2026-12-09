@@ -19,6 +19,7 @@ package cn.wj.android.cashbook.autorecord
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -38,6 +39,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -105,7 +107,18 @@ class PaymentNotificationListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         autoRecordPrefs.listenerConnected = false
-        eventScope.launch { autoRecordDebugLog.appendEvent("onListenerDisconnected 已断开") }
+        eventScope.launch {
+            autoRecordDebugLog.appendEvent("onListenerDisconnected 已断开")
+            // 系统主动断开后尝试自动重绑：延迟 1 秒给系统完成状态切换，
+            // 请求可能被系统忽略（尤其省电策略生效时），失败也有日志可查
+            delay(REBIND_DELAY_MS)
+            val rebindOk = runCatching {
+                NotificationListenerService.requestRebind(
+                    ComponentName(this@PaymentNotificationListenerService, PaymentNotificationListenerService::class.java),
+                )
+            }.isSuccess
+            autoRecordDebugLog.appendEvent("自动重绑 requestRebind ok=$rebindOk")
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -286,5 +299,8 @@ class PaymentNotificationListenerService : NotificationListenerService() {
         private const val MAX_TRACKED_KEYS = 200
 
         private const val TAG = "AutoRecord"
+
+        /** 断开后等待多久再尝试自动重绑 */
+        private const val REBIND_DELAY_MS = 1_000L
     }
 }

@@ -104,6 +104,23 @@ object AutoRecordRules {
                 "com.chinamworld.bocmbci",
                 // 云闪付
                 "com.unionpay",
+                // 华为钱包（含荣耀）
+                "com.huawei.wallet",
+                // OPPO 钱包
+                "com.coloros.wallet",
+                "com.oppo.wallet",
+                // vivo 钱包
+                "com.vivo.wallet",
+                // 三星支付
+                "com.samsung.android.spay",
+                // 京东金融
+                "com.jd.jrapp",
+                // 邮政储蓄银行
+                "com.yitong.mbank.psbc",
+                // 光大银行
+                "com.cebbank.mobile.cemb",
+                // 华夏银行
+                "com.hxb.mobile.client",
                 // 小米钱包 / 小米支付（NFC 与小米钱包扫码走这里）
                 "com.miui.wallet",
                 "com.mipay.wallet",

@@ -164,4 +164,27 @@ class AutoRecordParserTest {
         assertThat(result.direction).isEqualTo(1)
     }
 
+
+    @Test
+    fun huawei_wallet_rule_matched() {
+        val rule = AutoRecordRules.find("com.huawei.wallet", "华为钱包", "您已支付25.00元")
+        assertThat(rule).isNotNull()
+        assertThat(rule!!.source).isEqualTo(AutoRecordSourceEnum.BANK)
+    }
+
+    @Test
+    fun oppo_wallet_rule_matched() {
+        val rule = AutoRecordRules.find("com.coloros.wallet", "钱包", "支付成功 25.00 元")
+        assertThat(rule).isNotNull()
+        assertThat(rule!!.source).isEqualTo(AutoRecordSourceEnum.BANK)
+    }
+
+    @Test
+    fun jd_finance_parsed_as_expenditure() {
+        val result = AutoRecordParser.parse("com.jd.jrapp", "京东金融", "您已支付25.00元", 1L)
+        assertThat(result).isNotNull()
+        assertThat(result!!.amount).isEqualTo(2500L)
+        assertThat(result.direction).isEqualTo(1)
+    }
+
 }

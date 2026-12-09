@@ -234,4 +234,13 @@
     <string name="auto_record_service_disconnected">监听服务未运行，点此重新连接</string>
     <string name="auto_record_wechat_diag_title">微信通知诊断</string>
     <string name="auto_record_wechat_diag_hint">打开后会把微信的所有通知原文写入调试日志，仅用于排查微信是否推送支付通知，排查完请关闭。</string>
+    <string name="auto_record_battery_title">省电策略</string>
+    <string name="auto_record_battery_hint">未设置：系统休眠后可能杀掉通知监听，点此设为「无限制」</string>
+    <string name="auto_record_battery_granted">已设为不受电池优化限制</string>
+    <string name="auto_record_autostart_title">自启动</string>
+    <string name="auto_record_autostart_hint">点此打开系统的自启动管理，把记账本加入允许列表</string>
+    <string name="auto_record_lock_title">后台锁定</string>
+    <string name="auto_record_lock_hint">从后台清理列表下拉本应用卡片可锁定，避免被一键清理</string>
+    <string name="auto_record_lock_toast">请打开最近任务，下拉「记账本」卡片锁定后台</string>
+    <string name="auto_record_guide_title">运行保障</string>
 </resources>
