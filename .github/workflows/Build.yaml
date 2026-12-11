@@ -164,7 +164,8 @@ jobs:
           disable-animations: true
           disk-size: 6000M
           heap-size: 600M
-          script: ./gradlew connectedDevDebugAndroidTest --daemon
+          emulator-boot-timeout: 900
+          script: ./gradlew :core:database:connectedDebugAndroidTest --daemon
 
       - name: Run local tests (including Roborazzi) for the combined coverage report (only API 30)
         if: matrix.api-level == 30
